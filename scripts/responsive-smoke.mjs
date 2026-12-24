@@ -110,6 +110,7 @@ try {
             return {
               width: window.innerWidth,
               documentWidth: root.scrollWidth,
+              navFitsContent: (() => { const nav = document.querySelector("header nav"); if (!nav) return true; const box = nav.getBoundingClientRect(); const style = getComputedStyle(nav); const left = box.left + parseFloat(style.paddingLeft); const right = box.right - parseFloat(style.paddingRight); return [...nav.children].every(child => { const rect = child.getBoundingClientRect(); return rect.width === 0 || (rect.left >= left - 1 && rect.right <= right + 1); }); })(),
               hasMainText: (document.querySelector("main")?.innerText || "").trim().length > 0,
               heroImageCoversStage: (() => { const stage = document.querySelector('main section[aria-label="Introduction"] .sticky'); const image = stage?.querySelector("img"); return !stage || Boolean(image && image.getBoundingClientRect().height >= stage.getBoundingClientRect().height - 2); })(),
               overlaps,
@@ -118,6 +119,7 @@ try {
           assert.ok(result.hasMainText, `${engine.name} ${viewport.width}px ${route}: empty main content`);
           assert.ok(result.heroImageCoversStage, `${engine.name} ${viewport.width}px ${route}: hero image does not fill its viewport stage`);
           assert.ok(result.documentWidth <= result.width + 1, `${engine.name} ${viewport.width}px ${route}: horizontal overflow ${result.documentWidth}px > ${result.width}px`);
+          assert.ok(result.navFitsContent, `${engine.name} ${viewport.width}px ${route}: navigation items exceed the header content width`);
           assert.equal(result.overlaps.length, 0, `${engine.name} ${viewport.width}px ${route}: text/control overlap: ${JSON.stringify(result.overlaps)}`);
           assert.deepEqual(pageErrors, [], `${engine.name} ${viewport.width}px ${route}: browser errors: ${pageErrors.join("; ")}`);
           checks++;
