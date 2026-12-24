@@ -282,3 +282,22 @@ body {
   border: 2px solid var(--color-ink);
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(207, 224, 242, 0.32); }
+
+
+/* -------------------------------------------------------------------------
+ * Progressive-rendering safety net
+ *
+ * Content must never depend on IntersectionObserver/hydration to become
+ * visible. Older or privacy-restricted browsers, failed script downloads, or
+ * a hydration error must still render a complete readable page. The reveal
+ * components may continue observing elements, but visibility is the default.
+ * ---------------------------------------------------------------------- */
+.reveal {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+.clip-reveal {
+  clip-path: none;
+}
