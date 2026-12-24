@@ -159,7 +159,7 @@ export function ZoomHero({
   if (reduce) {
     return (
       <section
-        className="relative isolate grain min-h-screen overflow-hidden"
+        className="viewport-min relative isolate grain min-h-screen overflow-hidden"
         aria-label="Introduction"
       >
         <img
@@ -179,11 +179,11 @@ export function ZoomHero({
   return (
     <section
       ref={ref}
-      style={{ height: `${heightVh}vh` }}
-      className="relative"
+      style={{ "--hero-height-fallback": `${heightVh}vh`, "--hero-height-small": `${heightVh}svh` } as React.CSSProperties}
+      className="zoom-hero-track relative"
       aria-label="Introduction"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div className="viewport-fill sticky top-0 w-full overflow-hidden">
         {/* Depth plate behind the panel — what you "pull back" into */}
         <div className="absolute inset-0 bg-ink" />
         <div
@@ -211,7 +211,7 @@ export function ZoomHero({
           />
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-[14vh] md:px-14 lg:px-20">
+        <div className="zoom-hero-copy pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-[14vh] md:px-14 lg:px-20">
           <motion.div
             style={{ opacity: titleOpacity, scale: titleScale, y: titleY }}
             className="pointer-events-auto origin-bottom-left"
