@@ -39,7 +39,7 @@ export default function Navbar() {
     <>
       <ScrollProgress />
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`site-header fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           scrolled || open
             ? "glass border-b border-mist/10 py-3"
             : "border-b border-transparent py-6"
@@ -135,11 +135,11 @@ export default function Navbar() {
       <div
         id="mobile-nav"
         hidden={!open}
-        className={`fixed inset-0 z-40 bg-ink/97 backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
+        className={`mobile-nav-overlay fixed inset-0 z-40 bg-ink/97 backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="flex h-full flex-col justify-between px-6 pb-10 pt-28">
+        <div className="mobile-nav-content flex flex-col justify-between gap-10 px-6">
           <ul className="space-y-1">
             {nav.map((item, i) => (
               <li key={item.href}>
