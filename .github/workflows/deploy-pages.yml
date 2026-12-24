@@ -35,6 +35,15 @@ jobs:
           GITHUB_PAGES: "true"
         run: npm run build
 
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium and WebKit browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Check responsive layouts across browsers and viewports
+        run: node scripts/responsive-smoke.mjs
+
       - name: Disable Jekyll processing
         run: touch out/.nojekyll
 
