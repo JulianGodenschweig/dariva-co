@@ -5,6 +5,9 @@ on:
     branches:
       - main
       - feature/lms
+  pull_request:
+    branches:
+      - feature/lms
   workflow_dispatch:
 
 permissions:
@@ -52,6 +55,7 @@ jobs:
           path: out
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
