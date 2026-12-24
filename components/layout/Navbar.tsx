@@ -60,12 +60,12 @@ export default function Navbar() {
               className={`w-auto transition-all duration-500 ${
                 scrolled || open
                   ? "h-7"
-                  : "h-8 drop-shadow-[0_2px_10px_rgba(7,11,20,0.85)] md:h-9"
+                  : "h-7 drop-shadow-[0_2px_10px_rgba(7,11,20,0.85)] sm:h-8 md:h-9"
               }`}
             />
           </Link>
 
-          <ul className="hidden items-center gap-8 lg:flex">
+          <ul className="hidden items-center gap-4 lg:flex xl:gap-8">
             {nav.map((item) => {
               const active =
                 item.href === "/"
@@ -96,7 +96,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <Link
               href="/assessment"
-              className="hidden rounded-full bg-azure px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-azure-light md:inline-flex"
+              className="hidden rounded-full bg-azure px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-azure-light xl:inline-flex"
             >
               Free Check-In
             </Link>
