@@ -301,3 +301,141 @@ body {
 .clip-reveal {
   clip-path: none;
 }
+
+
+/* Cross-device layout safeguards: especially iOS Safari and narrow phones. */
+html {
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  white-space: normal;
+}
+
+.eyebrow {
+  letter-spacing: clamp(0.12em, 1.5vw, 0.22em);
+}
+
+.display-xl {
+  font-size: clamp(2.35rem, 8.6vw, 8rem);
+  line-height: 0.96;
+  overflow-wrap: break-word;
+}
+
+.display-lg {
+  font-size: clamp(2.05rem, 6.2vw, 5rem);
+  line-height: 1.02;
+  overflow-wrap: break-word;
+}
+
+.display-md,
+.display-sm {
+  overflow-wrap: break-word;
+}
+
+.site-header {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+}
+
+.mobile-nav-overlay {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobile-nav-content {
+  min-height: 100%;
+  padding-top: calc(7rem + env(safe-area-inset-top));
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+}
+
+.viewport-fill {
+  height: 100vh;
+  height: 100svh;
+}
+
+.viewport-min {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.zoom-hero-track {
+  height: var(--hero-height-fallback);
+}
+
+@supports (height: 100svh) {
+  .zoom-hero-track {
+    height: var(--hero-height-small);
+  }
+}
+
+.zoom-hero-copy {
+  padding-bottom: calc(12svh + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 380px) {
+  .display-xl {
+    font-size: clamp(2.15rem, 10vw, 2.7rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .display-lg {
+    font-size: clamp(1.95rem, 8.8vw, 2.5rem);
+    line-height: 1.04;
+  }
+}
+
+@media (max-width: 640px) {
+  .lede {
+    line-height: 1.55;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-hero-track {
+    height: auto;
+  }
+}
