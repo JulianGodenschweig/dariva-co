@@ -46,6 +46,9 @@ const server = createServer(async (req, res) => {
       : file.endsWith(".png") ? "image/png"
       : file.endsWith(".jpg") || file.endsWith(".jpeg") ? "image/jpeg"
       : file.endsWith(".webp") ? "image/webp"
+      : file.endsWith(".woff2") ? "font/woff2"
+      : file.endsWith(".woff") ? "font/woff"
+      : file.endsWith(".ico") ? "image/x-icon"
       : "application/octet-stream";
     res.writeHead(200, { "content-type": type });
     res.end(body);
