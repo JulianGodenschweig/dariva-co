@@ -23,7 +23,9 @@ const viewports = [
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
-    let pathname = decodeURIComponent(url.pathname).replace(/^\\/dariva-co(?=\\/|$)/, "") || "/";
+    let pathname = decodeURIComponent(url.pathname);
+    if (pathname === "/dariva-co") pathname = "/";
+    else if (pathname.startsWith("/dariva-co/")) pathname = pathname.slice("/dariva-co".length);
     let file = resolve(root, `.${pathname}`);
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end("Forbidden");
@@ -33,7 +35,7 @@ const server = createServer(async (req, res) => {
       const info = await stat(file);
       if (info.isDirectory()) file = resolve(file, "index.html");
     } catch {
-      if (!/\\.[a-z0-9]+$/i.test(file)) file = resolve(file, "index.html");
+      if (!file.split("/").at(-1).includes(".")) file = resolve(file, "index.html");
     }
     const body = await readFile(file);
     const type = file.endsWith(".html") ? "text/html; charset=utf-8"
