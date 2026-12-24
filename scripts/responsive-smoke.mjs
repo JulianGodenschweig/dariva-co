@@ -83,7 +83,7 @@ try {
           await page.locator("main").waitFor();
           const result = await page.evaluate(() => {
             const root = document.documentElement;
-            const candidates = [...document.querySelectorAll("main h1, main h2, main h3, main p, main button, main a, main label, main input, main select, main textarea")];
+            const candidates = [...document.querySelectorAll("main h1, main h2, main h3, main p, main button, main a, main label, main input, main select, main textarea, header nav > a, header nav > ul, header nav > div, header nav li, header button, footer h2, footer p, footer a, footer button")];
             const groups = new Map();
             for (const el of candidates) {
               const style = getComputedStyle(el);
