@@ -10,7 +10,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { asset } from "@/lib/asset";
 
 /* -------------------------------------------------------------------------
@@ -179,7 +179,7 @@ export function ZoomHero({
   return (
     <section
       ref={ref}
-      style={{ "--hero-height-fallback": `${heightVh}vh`, "--hero-height-small": `${heightVh}svh` } as React.CSSProperties}
+      style={{ "--hero-height-fallback": `${heightVh}vh`, "--hero-height-small": `${heightVh}svh` } as CSSProperties}
       className="zoom-hero-track relative"
       aria-label="Introduction"
     >
