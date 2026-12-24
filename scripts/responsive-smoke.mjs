@@ -74,6 +74,8 @@ try {
         const page = await context.newPage();
         const pageErrors = [];
         page.on("pageerror", error => pageErrors.push(error.message));
+        page.on("console", message => { if (message.type() === "error") pageErrors.push(message.text()); });
+        page.on("requestfailed", request => pageErrors.push(`${request.url()}: ${request.failure()?.errorText ?? "request failed"}`));
 
         for (const route of routes) {
           const response = await page.goto(`http://127.0.0.1:4173/dariva-co${route}`, { waitUntil: "networkidle" });
@@ -109,10 +111,12 @@ try {
               width: window.innerWidth,
               documentWidth: root.scrollWidth,
               hasMainText: (document.querySelector("main")?.innerText || "").trim().length > 0,
+              heroImageCoversStage: (() => { const stage = document.querySelector('main section[aria-label="Introduction"] .sticky'); const image = stage?.querySelector("img"); return !stage || Boolean(image && image.getBoundingClientRect().height >= stage.getBoundingClientRect().height - 2); })(),
               overlaps,
             };
           });
           assert.ok(result.hasMainText, `${engine.name} ${viewport.width}px ${route}: empty main content`);
+          assert.ok(result.heroImageCoversStage, `${engine.name} ${viewport.width}px ${route}: hero image does not fill its viewport stage`);
           assert.ok(result.documentWidth <= result.width + 1, `${engine.name} ${viewport.width}px ${route}: horizontal overflow ${result.documentWidth}px > ${result.width}px`);
           assert.equal(result.overlaps.length, 0, `${engine.name} ${viewport.width}px ${route}: text/control overlap: ${JSON.stringify(result.overlaps)}`);
           assert.deepEqual(pageErrors, [], `${engine.name} ${viewport.width}px ${route}: browser errors: ${pageErrors.join("; ")}`);
