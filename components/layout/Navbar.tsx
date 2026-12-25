@@ -204,7 +204,7 @@ export default function Navbar() {
                   }}
                   className="space-y-0"
                 >
-                  {nav.map((item, index) => {
+                  {nav.map((item) => {
                     const active =
                       item.href === "/"
                         ? pathname === "/"
