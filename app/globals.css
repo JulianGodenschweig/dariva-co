@@ -485,3 +485,13 @@ button,
     filter: saturate(1.08) brightness(1.05);
   }
 }
+
+.mobile-action-bar {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-action-bar {
+    transition: none !important;
+  }
+}
