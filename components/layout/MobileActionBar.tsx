@@ -11,7 +11,11 @@ export default function MobileActionBar() {
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (value) => {
-    setVisible(value > 420);
+    const hero = document.querySelector<HTMLElement>(".zoom-hero-track");
+    const revealAfter = hero
+      ? hero.offsetTop + hero.offsetHeight
+      : window.innerHeight * 0.6;
+    setVisible(value > revealAfter);
   });
 
   const duration = reduceMotion ? 0 : 0.24;
