@@ -435,3 +435,63 @@ button,
     height: auto;
   }
 }
+
+
+/* Mobile motion refresh — lighter hero travel, clearer tap feedback, and
+   a little more breathing room on compact screens. */
+@media (max-width: 640px) {
+  .zoom-hero-track {
+    height: 220svh;
+  }
+
+  .zoom-hero-copy {
+    padding-bottom: calc(10svh + env(safe-area-inset-bottom));
+  }
+
+  .site-header {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-hero-track {
+    height: auto !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .programme-card {
+    transition: border-color 260ms ease, transform 260ms ease;
+  }
+
+  .programme-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(42, 168, 246, 0.34);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .programme-media img {
+    transition: filter 450ms ease;
+  }
+
+  .programme-card:hover .programme-media img {
+    filter: saturate(1.08) brightness(1.05);
+  }
+}
+
+.mobile-action-bar {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-action-bar {
+    transition: none !important;
+  }
+}

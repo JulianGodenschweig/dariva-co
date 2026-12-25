@@ -2,38 +2,73 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { nav, org } from "@/lib/site";
 import { ScrollProgress, useScrolled } from "@/components/motion/scroll";
 
-// Empty on dariva.co, "/dariva-co" on GitHub Pages. next/link applies this
-// itself; a raw <img> src needs it added by hand.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const menuItem = {
+  closed: { opacity: 0, y: 18 },
+  open: { opacity: 1, y: 0 },
+};
 
 export default function Navbar() {
   const scrolled = useScrolled(60);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  // Close the drawer on navigation, and never leave the body locked.
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const firstLink = dialogRef.current?.querySelector<HTMLElement>("a[href]");
+    firstLink?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+      else menuButtonRef.current?.focus();
     };
   }, [open]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const motionDuration = reduceMotion ? 0 : 0.32;
 
   return (
     <>
@@ -55,8 +90,6 @@ export default function Navbar() {
               alt={org.name}
               width={374}
               height={48}
-              // The script sits over full-bleed photography before the header
-              // gains its glass background, so it carries its own shadow.
               className={`w-auto transition-all duration-500 ${
                 scrolled || open
                   ? "h-7"
@@ -76,15 +109,17 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative text-sm transition-colors duration-300 ${
+                    className={`relative py-2 text-sm transition-colors duration-300 ${
                       active ? "text-azure" : "text-cream/75 hover:text-cream"
                     }`}
                   >
                     {item.label}
                     {active ? (
-                      <span
+                      <motion.span
+                        layoutId="dariva-nav-indicator"
                         aria-hidden="true"
-                        className="absolute -bottom-1.5 left-0 h-px w-full bg-azure"
+                        className="absolute -bottom-0.5 left-0 h-px w-full bg-azure"
+                        transition={{ duration: motionDuration, ease: "easeOut" }}
                       />
                     ) : null}
                   </Link>
@@ -96,34 +131,35 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <Link
               href="/assessment"
-              className="hidden rounded-full bg-azure px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-azure-light xl:inline-flex"
+              className="hidden rounded-full bg-azure px-5 py-2.5 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-azure-light hover:shadow-[0_8px_28px_-12px_rgba(42,168,246,0.9)] active:translate-y-0 xl:inline-flex"
             >
               Free Check-In
             </Link>
 
             <button
+              ref={menuButtonRef}
               type="button"
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-mist/20 text-cream lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-mist/20 text-cream transition-colors duration-300 hover:border-azure/60 hover:text-azure active:scale-95 lg:hidden"
             >
-              <span className="relative block h-3 w-4">
-                <span
-                  className={`absolute left-0 block h-[1.5px] w-4 bg-current transition-all duration-300 ${
-                    open ? "top-1.5 rotate-45" : "top-0"
-                  }`}
+              <span className="relative block h-3.5 w-4">
+                <motion.span
+                  animate={open ? { top: 6, rotate: 45 } : { top: 0, rotate: 0 }}
+                  transition={{ duration: motionDuration }}
+                  className="absolute left-0 block h-[1.5px] w-4 bg-current"
                 />
-                <span
-                  className={`absolute left-0 top-1.5 block h-[1.5px] w-4 bg-current transition-opacity duration-300 ${
-                    open ? "opacity-0" : "opacity-100"
-                  }`}
+                <motion.span
+                  animate={open ? { opacity: 0, scaleX: 0.5 } : { opacity: 1, scaleX: 1 }}
+                  transition={{ duration: motionDuration }}
+                  className="absolute left-0 top-1.5 block h-[1.5px] w-4 bg-current"
                 />
-                <span
-                  className={`absolute left-0 block h-[1.5px] w-4 bg-current transition-all duration-300 ${
-                    open ? "top-1.5 -rotate-45" : "top-3"
-                  }`}
+                <motion.span
+                  animate={open ? { top: 6, rotate: -45 } : { top: 12, rotate: 0 }}
+                  transition={{ duration: motionDuration }}
+                  className="absolute left-0 block h-[1.5px] w-4 bg-current"
                 />
               </span>
             </button>
@@ -131,44 +167,92 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile drawer */}
-      <div
-        id="mobile-nav"
-        hidden={!open}
-        className={`mobile-nav-overlay fixed inset-0 z-40 bg-ink/97 backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      >
-        <div className="mobile-nav-content flex flex-col justify-between gap-10 px-6">
-          <ul className="space-y-1">
-            {nav.map((item, i) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="block border-b border-mist/10 py-4 font-display text-2xl text-cream transition-colors hover:text-azure"
-                  style={{ transitionDelay: `${i * 30}ms` }}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            key="mobile-nav-backdrop"
+            id="mobile-nav"
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: motionDuration }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setOpen(false);
+            }}
+            className="mobile-nav-overlay fixed inset-0 z-40 bg-ink/95 backdrop-blur-2xl lg:hidden"
+          >
+            <div className="mobile-nav-content relative mx-auto flex w-full max-w-7xl flex-col justify-between gap-10 px-6 md:px-14">
+              <div aria-hidden="true" className="pointer-events-none absolute right-[-7rem] top-28 h-64 w-64 rounded-full bg-azure/10 blur-3xl" />
+              <div className="relative">
+                <p className="eyebrow mb-5 text-azure">Explore Dariva</p>
+                <motion.ul
+                  initial="closed"
+                  animate="open"
+                  exit="closed"
+                  variants={{
+                    open: {
+                      transition: {
+                        staggerChildren: reduceMotion ? 0 : 0.055,
+                        delayChildren: reduceMotion ? 0 : 0.04,
+                      },
+                    },
+                    closed: { transition: { staggerChildren: 0.025, staggerDirection: -1 } },
+                  }}
+                  className="space-y-0"
                 >
-                  {item.label}
+                  {nav.map((item) => {
+                    const active =
+                      item.href === "/"
+                        ? pathname === "/"
+                        : pathname.startsWith(item.href);
+                    return (
+                      <motion.li key={item.href} variants={menuItem}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setOpen(false)}
+                          className={`group flex items-center justify-between border-b border-mist/10 py-3.5 font-display text-[clamp(1.65rem,7vw,2.35rem)] tracking-tight transition-colors duration-200 hover:text-azure focus-visible:text-azure ${
+                            active ? "text-azure" : "text-cream"
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          <span className="text-sm text-azure/70 transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true">↗</span>
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
+                </motion.ul>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: motionDuration, delay: reduceMotion ? 0 : 0.12 }}
+                className="relative space-y-4 pb-3"
+              >
+                <Link
+                  href="/assessment"
+                  onClick={() => setOpen(false)}
+                  className="group flex min-h-14 items-center justify-between rounded-full bg-azure px-6 py-4 text-base font-semibold text-ink transition-all duration-300 hover:bg-azure-light active:scale-[0.99]"
+                >
+                  <span>Take the Free Wellness Check-In</span>
+                  <span aria-hidden="true" className="text-xl transition-transform duration-300 group-hover:translate-x-1">→</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="space-y-4">
-            <Link
-              href="/assessment"
-              className="block rounded-full bg-azure px-6 py-4 text-center font-semibold text-ink"
-            >
-              Take the Free Wellness Check-In
-            </Link>
-            <a
-              href={`mailto:${org.email}`}
-              className="block text-center text-sm text-cream/60"
-            >
-              {org.email}
-            </a>
-          </div>
-        </div>
-      </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-cream/55">
+                  <a href={`mailto:${org.email}`} className="transition-colors hover:text-azure">{org.email}</a>
+                  <a href={org.whatsapp} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-azure">Chat on WhatsApp ↗</a>
+                </div>
+                <p className="eyebrow pt-3 text-cream/30">{org.slogan}</p>
+              </motion.div>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }
