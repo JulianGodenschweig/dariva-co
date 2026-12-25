@@ -113,7 +113,7 @@ export default function HomePage() {
           {programmes.map((programme, i) => (
             <article
               key={programme.slug}
-              className={`grid items-center gap-10 lg:grid-cols-2 lg:gap-20 ${
+              className={`programme-card group grid items-center gap-8 rounded-3xl border border-mist/10 bg-mist/[0.025] p-4 transition-all duration-300 sm:p-6 lg:grid-cols-2 lg:gap-12 lg:p-8 ${
                 i % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""
               }`}
             >
@@ -121,7 +121,7 @@ export default function HomePage() {
                 <DepthImage
                   src={programme.image}
                   alt={`${programme.title} at Dariva.co`}
-                  className="aspect-[5/4] w-full"
+                  className="programme-media aspect-[5/4] w-full"
                   from={1.26}
                 />
               </Reveal>
