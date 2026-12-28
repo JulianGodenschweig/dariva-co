@@ -13,9 +13,9 @@ export default function ApplyPage(){
  const [form,setForm]=useState(empty);
  const [consent,setConsent]=useState(false);
  const [busy,setBusy]=useState(false);
- const [error,setError]=useState("");
+ const [error,setError]=useState(""),[programmeError,setProgrammeError]=useState("");
  const [success,setSuccess]=useState(false);
- useEffect(()=>{dbRequest<Programme[]>("programmes?select=id,title,fee_nad,admin_fee_nad,summary&is_published=eq.true",null).then(rows=>{setProgrammes(rows);if(rows[0])setProgrammeId(rows[0].id)}).catch(()=>setProgrammes([]))},[]);
+ useEffect(()=>{let active=true;dbRequest<Programme[]>("programmes?select=id,title,fee_nad,admin_fee_nad,summary&is_published=eq.true",null).then(rows=>{if(!active)return;setProgrammes(rows);if(rows[0])setProgrammeId(rows[0].id);else setProgrammeError("There are no programmes open for applications right now.")}).catch(err=>{if(active){setProgrammes([]);setProgrammeError(err instanceof Error?err.message:"Programme information is temporarily unavailable.")}});return()=>{active=false}},[]);
  async function submit(e:FormEvent){
   e.preventDefault();setBusy(true);setError("");
   try{
@@ -37,7 +37,7 @@ export default function ApplyPage(){
    <section className="dr-route-card">
     {success?<div className="dr-apply-success"><CheckCircle2 size={42}/><h2>Application received.</h2><p>Thank you for applying to Dariva. Your application has been recorded for review. The team will contact you using your preferred method.</p><p className="dr-route-muted">Please do not make a payment until Dariva has confirmed your place and provided official payment instructions.</p><a className="dr-route-submit" href="/portal">Open your learning account <ArrowRight size={15}/></a></div>:<>
      <div className="dr-kicker">PROGRAMME APPLICATION</div><h2 style={{fontSize:26,color:"#112b45",margin:"12px 0 20px"}}>Your details</h2>
-     {error&&<div className="dr-route-alert error" role="alert">{error}</div>}
+     {error&&<div className="dr-route-alert error" role="alert">{error}</div>}{programmeError&&<div className="dr-route-alert error" role="alert">{programmeError}</div>}
      <form className="dr-route-form" onSubmit={submit}>
       <label>Full name<input required autoComplete="name" value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})}/></label>
       <label>Email address<input required type="email" autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
