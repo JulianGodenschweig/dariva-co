@@ -17,6 +17,11 @@ for (let attempt = 0; attempt < 30; attempt++) {
   await new Promise(resolve => setTimeout(resolve, 5000));
 }
 assert.ok(previewReady, `Dariva test target did not become available: ${baseURL}`);
+for (const path of ["/robots.txt", "/sitemap.xml"]) {
+  const response = await fetch(`${baseURL}${path}`);
+  assert.equal(response.status, 200, `${path} must be available`);
+}
+const seenTitles = new Map();
 const routes = [
   "/", "/about/", "/assessment/", "/business/", "/community-counsellor/",
   "/apply/", "/book/", "/contact/", "/impact/", "/news/", "/opportunities/",
@@ -135,6 +140,20 @@ try {
             path: resolve(screenshots, `${engineName}-${viewport.width}-${routeName}.png`),
             fullPage: true,
           });
+          const metadata = await page.evaluate(() => ({
+            title: document.title,
+            description: document.querySelector('meta[name="description"]')?.getAttribute("content") || "",
+            canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") || "",
+          }));
+          assert.ok(metadata.title.trim().length > 0, `Missing title on ${route}`);
+          assert.ok(metadata.description.trim().length > 10, `Missing description on ${route}`);
+          assert.ok(metadata.canonical, `Missing canonical URL on ${route}`);
+          const canonicalPath = new URL(metadata.canonical).pathname.replace(/\\/+$/, "") || "/";
+          const expectedPath = route.replace(/\\/+$/, "") || "/";
+          assert.equal(canonicalPath, expectedPath, `Wrong canonical URL on ${route}`);
+          const duplicateRoute = seenTitles.get(metadata.title);
+          assert.ok(!duplicateRoute || duplicateRoute === route, `Duplicate page title: ${metadata.title}`);
+          seenTitles.set(metadata.title, route);
           assert.ok(result.hasMainText, `${engine.name} ${viewport.width}px ${route}: empty main content`);
           assert.ok(result.heroImageCoversStage, `${engine.name} ${viewport.width}px ${route}: hero image does not fill its viewport stage`);
           assert.ok(result.documentWidth <= result.width + 1, `${engine.name} ${viewport.width}px ${route}: horizontal overflow ${result.documentWidth}px > ${result.width}px`);
