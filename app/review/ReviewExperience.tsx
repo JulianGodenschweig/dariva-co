@@ -180,8 +180,8 @@ export default function ReviewExperience() {
 
   const reduceMotion = useReducedMotion();
   const navItems: Array<[string, string]> = [
-    ["Home / About", "#top"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
-    ["Impact", "#impact"], ["Apply", "#apply"], ["Book a Coaching Session", "#book"], ["Partner with us", "#partner"]
+    ["About", "#about"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
+    ["Youth opportunities", "/opportunities"], ["Impact", "#impact"], ["News", "/news"], ["Partners", "#partner"]
   ];
   const faq: Array<[string, string]> = [
     ["Is Dariva.co a therapy or crisis service?", "No. Dariva.co provides education and non-clinical mental wellness coaching. Coaches are trained to recognise the limits of their role and encourage referral to qualified professionals when needed."],
@@ -196,7 +196,7 @@ export default function ReviewExperience() {
     <header className="dr-header">
       <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img loading="eager" fetchPriority="high" decoding="async" src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
-      <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
+      <div className="dr-header-actions"><a className="dr-login-link" href="/portal">Learning hub <ArrowUpRight size={14}/></a><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href="/apply">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a><button onClick={() => { setMenuOpen(false); setDonateOpen(true); }}>Donate to Dariva.co<HeartHandshake size={15}/></button></motion.nav>}</AnimatePresence>
@@ -251,7 +251,7 @@ export default function ReviewExperience() {
       </section>
 
       <section className="dr-cohort">
-        <div className="dr-cohort-copy"><span className="dr-kicker">COHORTS SO FAR</span><h2>Local roots.<br/><em>National reach.</em></h2><p>Dariva's pilot work is building the evidence and delivery experience for a model that can grow across Namibia.</p><div className="dr-timeline"><div><span>May 2026 · Lüderitz, //Kharas Region</span><b>Pilot cohort launched. First graduation conducted in July 2026.</b></div><div><span>July 2026 · National pilot</span><b>10 participants from 7 Namibian towns.</b></div></div><p className="dr-cohort-note">Cohorts run at 15 participants to a trainer in our Train-the-Trainer programme, so places are limited.</p><a className="dr-button dr-button-primary" href={APPLY_URL} target="_blank" rel="noreferrer">Apply for a place <ArrowRight size={16}/></a></div>
+        <div className="dr-cohort-copy"><span className="dr-kicker">COHORTS SO FAR</span><h2>Local roots.<br/><em>National reach.</em></h2><p>Dariva's pilot work is building the evidence and delivery experience for a model that can grow across Namibia.</p><div className="dr-timeline"><div><span>May 2026 · Lüderitz, //Kharas Region</span><b>Pilot cohort launched. First graduation conducted in July 2026.</b></div><div><span>July 2026 · National pilot</span><b>10 participants from 7 Namibian towns.</b></div></div><p className="dr-cohort-note">Cohorts run at 15 participants to a trainer in our Train-the-Trainer programme, so places are limited.</p><a className="dr-button dr-button-primary" href="/apply">Apply for a place <ArrowRight size={16}/></a></div>
         <div className="dr-cohort-image"><img loading="lazy" decoding="async" src="/images/workshop.jpg" alt="Participants in a training workshop"/><div><span>LEARN · PRACTISE · GROW</span><b>Building local capacity for lasting change.</b></div></div>
       </section>
 
@@ -275,7 +275,27 @@ export default function ReviewExperience() {
         <div className="dr-platform-heading"><div><span className="dr-kicker">THE DIGITAL LEARNING & COACHING HUB</span><h2>More than a website.<br/><em>A connected platform.</em></h2></div><p>A digital home for learning, coach support and accountable programme delivery—designed around the three-month Dariva model.</p></div>
         <PortalPreview/>
         <div className="dr-platform-capabilities"><div><BookOpen size={20}/><b>Learning management</b><span>Modules, resources, assessments and certificates.</span></div><div><Users size={20}/><b>Cohort operations</b><span>Applications, enrolments, attendance and coaching support.</span></div><div><ChartNoAxesCombined size={20}/><b>Impact reporting</b><span>Reach, capability, application and longer-term outcomes.</span></div><div><ShieldCheck size={20}/><b>Responsible access</b><span>Role-based permissions, privacy and referral boundaries.</span></div></div>
-        <a className="dr-button dr-button-primary" href="/portal">Open the live learner portal <ArrowRight size={16}/></a><p className="dr-platform-note">Platform interface preview only. Authentication, learner records, file storage, payments and live reporting require approved backend services and Dariva's production credentials. No real participant data is used here.</p>
+        <a className="dr-button dr-button-primary" href="/portal">Open the live learner portal <ArrowRight size={16}/></a><p className="dr-platform-note">The connected Dariva platform is being released in stages. Accounts, programme applications and the protected database foundation are connected; course materials, assessment workflows, payment verification and certificates are being completed before participant records are brought online. Payments remain directly payable to Dariva and are manually verified.</p>
+      </section>
+
+      <section className="dr-opportunity-bridge">
+        <div className="dr-opportunity-bridge-copy">
+          <span className="dr-kicker">FROM LEARNING TO LIVELIHOODS</span>
+          <h2>Skills should open <em>real doors.</em></h2>
+          <p>Dariva is building a responsible Namibian pilot that connects learning and community contribution with verified opportunities from participating employers, NGOs and training partners.</p>
+          <a className="dr-button dr-button-primary" href="/opportunities">Explore opportunities <ArrowRight size={16}/></a>
+        </div>
+        <div className="dr-opportunity-bridge-grid">
+          <a href="/opportunities?type=job"><span>01</span><b>Employment</b><small>Entry-level jobs and work pathways</small></a>
+          <a href="/opportunities?type=internship"><span>02</span><b>Internships</b><small>Practical experience and work exposure</small></a>
+          <a href="/opportunities?type=volunteer"><span>03</span><b>Volunteering</b><small>Community contribution and experience</small></a>
+          <a href="/opportunities?type=mentorship"><span>04</span><b>Mentorship</b><small>Guidance, networks and skills growth</small></a>
+        </div>
+      </section>
+
+      <section className="dr-news-bridge">
+        <div><span className="dr-kicker">NEWS & FIELD NOTES</span><h2>Progress worth <em>sharing.</em></h2><p>Programme updates, community stories, partner announcements and opportunities published by the Dariva team.</p></div>
+        <a className="dr-button dr-button-outline" href="/news">Read Dariva updates <ArrowUpRight size={16}/></a>
       </section>
 
       <section className="dr-partner" id="partner">
@@ -294,7 +314,7 @@ export default function ReviewExperience() {
       </section>
 
       <section className="dr-final-cta" id="book">
-        <div><span className="dr-kicker">IT ALL STARTS WITH ONE PERSON.</span><h2>Ready to take<br/><em>the next step?</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out by applying.</p><div className="dr-final-actions"><a className="dr-button dr-button-primary" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowRight size={16}/></a><a className="dr-button dr-button-outline" href={BOOK_URL} target="_blank" rel="noreferrer">Book a coaching session <CalendarDays size={16}/></a></div><p className="dr-session-note">Want to have a Mental Wellness Session with one of our Coaches? Book a session by following the link.</p></div>
+        <div><span className="dr-kicker">IT ALL STARTS WITH ONE PERSON.</span><h2>Ready to take<br/><em>the next step?</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out by applying.</p><div className="dr-final-actions"><a className="dr-button dr-button-primary" href="/apply">Apply now <ArrowRight size={16}/></a><a className="dr-button dr-button-outline" href={BOOK_URL} target="_blank" rel="noreferrer">Book a coaching session <CalendarDays size={16}/></a></div><p className="dr-session-note">Want to have a Mental Wellness Session with one of our Coaches? Book a session by following the link.</p></div>
         <div className="dr-final-image"><img loading="lazy" decoding="async" src="/images/hands-together.jpg" alt="Hands joined together in a circle"/><div><span>PURPOSE · PEOPLE · PLANET</span><b>Learn. Grow. Lead.</b></div></div>
       </section>
     </main>
@@ -305,7 +325,7 @@ export default function ReviewExperience() {
         <div><span className="dr-footer-label">GET INVOLVED</span><a href="#partner">Partner with us</a><a href="https://dariva.co/resources" target="_blank" rel="noreferrer">Resources</a><a href="https://dariva.co/contact" target="_blank" rel="noreferrer">Contact</a><button onClick={() => setDonateOpen(true)}>Support Dariva.co</button></div>
         <div><span className="dr-footer-label">CONTACT</span><a href={"mailto:" + EMAIL}>{EMAIL}</a><a href="tel:+264813404364">+264 81 340 4364</a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer">WhatsApp</a><span className="dr-address"><MapPin size={14}/> P.O. Box 21287, Windhoek, Namibia, Africa</span></div>
       </div>
-      <div className="dr-footer-bottom"><span>© {new Date().getFullYear()} Dariva.co. All rights reserved.</span><span>Purpose, People, Planet</span><a href="https://dariva.co/photography-credits" target="_blank" rel="noreferrer">Photography credits</a></div>
+      <div className="dr-footer-bottom"><span>© 2027 Dariva Community Counselling. All rights reserved.</span><span>Purpose, People, Planet</span><a href="https://dariva.co/photography-credits" target="_blank" rel="noreferrer">Photography credits</a></div>
       <p className="dr-crisis">Dariva.co provides education and coaching, not therapy or crisis care. If you or someone you know is in immediate danger or crisis, contact emergency services or a registered mental health professional.</p>
     </footer>
     <ReviewModal open={donateOpen} close={() => setDonateOpen(false)}/>
