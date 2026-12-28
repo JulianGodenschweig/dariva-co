@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight, ArrowUpRight, Check, ChevronDown, HeartHandshake, Menu,
+  ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, HeartHandshake, Menu,
   BookOpen, Users, ShieldCheck, ChartNoAxesCombined, CalendarDays,
   GraduationCap, Building2, HandHeart, Mail, Phone, MapPin, X,
   LockKeyhole
