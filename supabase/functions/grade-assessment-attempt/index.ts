@@ -58,7 +58,7 @@ Deno.serve(async req=>{
   auto_score:autoScore,
   score:fullyGraded?autoScore:null,
   grading_status:fullyGraded?"graded":"awaiting_manual",
-  graded_by:fullyGraded?userData.user.id:null,
+  graded_by:null,
   graded_at:fullyGraded?new Date().toISOString():null,
   feedback:fullyGraded?"Automatically marked objective assessment.":"Objective questions marked; "+manualCount+" written or unkeyed response(s) require facilitator marking."
  }).eq("id",attemptId);
