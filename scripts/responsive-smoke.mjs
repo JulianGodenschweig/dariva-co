@@ -7,7 +7,7 @@ import { chromium, webkit } from "playwright";
 const root = resolve("out");
 const screenshots = resolve("artifacts/screenshots");
 await mkdir(screenshots, { recursive: true });
-const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\\/+$/, "");
+const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\/+$/, "");
 let previewReady = false;
 for (let attempt = 0; attempt < 30; attempt++) {
   try {
@@ -130,7 +130,7 @@ try {
               overlaps,
             };
           });
-          const routeName = route.replace(/^\\/+|\\/+$/g, "").replaceAll("/", "-") || "home";
+          const routeName = route.replace(/^\/+|\/+$/g, "").replaceAll("/", "-") || "home";
           await page.screenshot({
             path: resolve(screenshots, `${engineName}-${viewport.width}-${routeName}.png`),
             fullPage: true,
