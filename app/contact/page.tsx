@@ -3,14 +3,14 @@ import "../review/review.css";
 import { FormEvent, useState } from "react";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
-import { dbRequest, readSession } from "@/lib/supabase-browser";
+import { dbRequest, validSession } from "@/lib/supabase-browser";
 import "../review/review.css";
 export default function ContactPage(){
  const [form,setForm]=useState({name:"",email:"",organisation:"",topic:"general",message:""});
  const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[sent,setSent]=useState(false);
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{
   if(!consent)throw new Error("Please confirm that Dariva may use your details to respond.");
-  await dbRequest("contact_messages",readSession(),{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:form.name.trim(),email:form.email.trim(),organisation:form.organisation.trim()||null,topic:form.topic,message:form.message.trim(),consented_at:new Date().toISOString(),status:"new",assigned_to:null})});
+  await dbRequest("contact_messages",await validSession(),{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:form.name.trim(),email:form.email.trim(),organisation:form.organisation.trim()||null,topic:form.topic,message:form.message.trim(),consented_at:new Date().toISOString()})});
   setSent(true);setForm({name:"",email:"",organisation:"",topic:"general",message:""});setConsent(false);
  }catch(e){setError(e instanceof Error?e.message:"Your message could not be submitted.")}finally{setBusy(false)}}
  return <DarivaPublicShell><main className="dr-route-page">
