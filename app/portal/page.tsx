@@ -72,6 +72,7 @@ export default function PortalApp(){
  const [programmes,setProgrammes]=useState<Programme[]>([]),[modules,setModules]=useState<Module[]>([]);
  const [applications,setApplications]=useState<Application[]>([]),[profiles,setProfiles]=useState<Profile[]>([]);
  const [userRoles,setUserRoles]=useState<RoleRow[]>([]),[cohorts,setCohorts]=useState<Cohort[]>([]);
+ const [coachAssignments,setCoachAssignments]=useState<CoachAssignment[]>([]);
  const [payments,setPayments]=useState<Payment[]>([]),[enrolments,setEnrolments]=useState<Enrolment[]>([]);
  const [lessons,setLessons]=useState<Lesson[]>([]),[progress,setProgress]=useState<Progress[]>([]);
  const [attempts,setAttempts]=useState<Attempt[]>([]);
