@@ -494,3 +494,12 @@
   .dr-marking-grid { grid-template-columns:1fr; }
   .dr-course-summary { align-items:flex-start; flex-direction:column; }
 }
+
+
+.dr-quiz-response { width:100%; resize:vertical; margin-top:9px; padding:11px 12px; border:1px solid #dce6ef; border-radius:5px; outline:none; color:#3e566d; background:#fff; font:inherit; font-size:10px; line-height:1.6; }
+.dr-quiz-response:focus { border-color:var(--dr-azure); box-shadow:0 0 0 3px #2aa8f61c; }
+.dr-quiz-check { min-height:36px; margin-top:9px; padding:0 13px; border:0; border-radius:5px; color:#fff; background:var(--dr-blue); font-size:9px; font-weight:800; cursor:pointer; }
+.dr-quiz-check:disabled { opacity:.45; cursor:not-allowed; }
+.dr-quiz-question .dr-answer-feedback ol { margin:8px 0; padding-left:19px; }
+.dr-quiz-question .dr-answer-feedback li { margin:4px 0; }
+.dr-quiz-question .dr-answer-feedback small { display:block; color:#567b68; font-size:8px; }
