@@ -21,18 +21,18 @@ type Payment={id:string;learner_id:string;enrolment_id:string|null;amount_nad:nu
 type Enrolment={id:string;learner_id:string;cohort_id:string;status:string;cohorts?:{id:string;name:string;programme_id:string}|null};
 type Lesson={id:string;module_id:string;title:string;summary:string|null;resource_path:string|null;resource_type:string|null;sequence:number};
 type Progress={id:string;lesson_id:string;completed_at:string|null};
-type Assessment={id:string;module_id:string;title:string;instructions:string|null;total_points:number;pass_mark:number;status:string};
+type Assessment={id:string;module_id:string;title:string;instructions:string|null;total_points:number;pass_mark:number;status:string};\ntype Attempt={id:string;assessment_id:string;learner_id:string;submitted_at:string|null;score:number|null;auto_score:number|null;grading_status:string;created_at:string};\ntype AssessmentQuestion={id:string;assessment_id:string;prompt:string;question_type:string;options:any;points:number;sequence:number};\ntype Answer={id:string;attempt_id:string;question_id:string;answer:any;awarded_points:number|null;marker_feedback:string|null};
 type NewsPost={id:string;title:string;slug:string;excerpt:string|null;body_markdown:string;category:string;status:string;published_at:string|null};
 type Opportunity={id:string;organisation_id:string;title:string;slug:string;opportunity_type:string;summary:string;description:string;location:string|null;region:string|null;status:string;closes_at:string|null};
 type Organisation={id:string;name:string;contact_email:string;status:string;owner_user_id:string|null;organisation_type:string};
 type Outbox={id:string;event_type:string;subject:string;status:string;created_at:string};
 type Audit={id:number;action:string;entity_type:string;entity_id:string|null;created_at:string};
-type TabId="overview"|"applications"|"learners"|"learning"|"cohorts"|"payments"|"opportunities"|"news"|"team"|"reports"|"notifications"|"settings";
+type TabId="overview"|"applications"|"learners"|"learning"|"assessments"|"cohorts"|"payments"|"opportunities"|"news"|"team"|"reports"|"notifications"|"settings";
 const tabs:{id:TabId;label:string;icon:any;scope:string[]}[]=[
  {id:"overview",label:"Overview",icon:LayoutDashboard,scope:["all"]},
  {id:"applications",label:"Applications",icon:ClipboardList,scope:["admin"]},
  {id:"learners",label:"Learners",icon:Users,scope:["admin","coach"]},
- {id:"learning",label:"Learning & content",icon:BookOpen,scope:["admin","coach","learner"]},
+ {id:"learning",label:"Learning & content",icon:BookOpen,scope:["admin","coach","learner"]},\n {id:"assessments",label:"Assessments & marking",icon:FileText,scope:["admin","coach","learner"]},
  {id:"cohorts",label:"Cohorts",icon:CalendarDays,scope:["admin","coach"]},
  {id:"payments",label:"Payments",icon:Wallet,scope:["admin","learner"]},
  {id:"opportunities",label:"Opportunities",icon:BriefcaseBusiness,scope:["admin","partner","learner"]},
@@ -63,7 +63,7 @@ export default function PortalApp(){
  const [applications,setApplications]=useState<Application[]>([]),[profiles,setProfiles]=useState<Profile[]>([]);
  const [userRoles,setUserRoles]=useState<RoleRow[]>([]),[cohorts,setCohorts]=useState<Cohort[]>([]);
  const [payments,setPayments]=useState<Payment[]>([]),[enrolments,setEnrolments]=useState<Enrolment[]>([]);
- const [lessons,setLessons]=useState<Lesson[]>([]),[progress,setProgress]=useState<Progress[]>([]);
+ const [lessons,setLessons]=useState<Lesson[]>([]),[progress,setProgress]=useState<Progress[]>([]);\n const [attempts,setAttempts]=useState<Attempt[]>([]);\n const [assessmentQuestions,setAssessmentQuestions]=useState<AssessmentQuestion[]>([]);\n const [activeAssessment,setActiveAssessment]=useState<Assessment|null>(null);\n const [answersDraft,setAnswersDraft]=useState<Record<string,string>>({});\n const [manualAttempt,setManualAttempt]=useState<Attempt|null>(null);\n const [manualAnswers,setManualAnswers]=useState<Array<Answer & {question?:AssessmentQuestion}>>([]);\n const [assessmentForm,setAssessmentForm]=useState({module_id:"",title:"",instructions:"",total_points:"100",pass_mark:"50"});\n const [questionForm,setQuestionForm]=useState({assessment_id:"",prompt:"",question_type:"multiple_choice",options:"",correct_answer:"",points:"1"});
  const [assessments,setAssessments]=useState<Assessment[]>([]),[news,setNews]=useState<NewsPost[]>([]);
  const [opportunities,setOpportunities]=useState<Opportunity[]>([]),[organisations,setOrganisations]=useState<Organisation[]>([]);
  const [outbox,setOutbox]=useState<Outbox[]>([]),[audit,setAudit]=useState<Audit[]>([]);
@@ -241,6 +241,69 @@ export default function PortalApp(){
   if(!session)return;setBusy(true);setError("");
   try{await dbRequest("lesson_progress?on_conflict=learner_id,lesson_id",session,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner_id:session.user.id,lesson_id:lesson.id,completed_at:new Date().toISOString(),last_opened_at:new Date().toISOString()})});await reload();setNotice("Lesson completion saved.")}
   catch(e){setError(e instanceof Error?e.message:"Progress could not be saved.")}finally{setBusy(false)}
+ }
+ async function createAssessment(e:FormEvent){
+  e.preventDefault();if(!session)return;setBusy(true);setError("");setNotice("");
+  try{
+   const rows=await dbRequest<Array<{id:string}>>("assessments?select=id",session,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({module_id:assessmentForm.module_id,title:assessmentForm.title.trim(),instructions:assessmentForm.instructions.trim()||null,total_points:Number(assessmentForm.total_points),pass_mark:Number(assessmentForm.pass_mark),status:"draft"})});
+   if(!rows[0]?.id)throw new Error("Assessment draft was not created.");
+   setQuestionForm(x=>({...x,assessment_id:rows[0].id}));setAssessmentForm(x=>({...x,title:"",instructions:""}));await reload();setNotice("Assessment draft created. Add questions and the private answer key before publishing.");
+  }catch(e){setError(e instanceof Error?e.message:"Assessment could not be created.")}finally{setBusy(false)}
+ }
+ async function addAssessmentQuestion(e:FormEvent){
+  e.preventDefault();if(!session||!questionForm.assessment_id)return;setBusy(true);setError("");setNotice("");
+  try{
+   const existing=await dbRequest<AssessmentQuestion[]>("assessment_questions?select=id,sequence&assessment_id=eq."+questionForm.assessment_id,session);
+   const options=questionForm.question_type==="multiple_choice"?questionForm.options.split("|").map(x=>x.trim()).filter(Boolean):questionForm.question_type==="true_false"?["True","False"]:null;
+   const rows=await dbRequest<Array<{id:string}>>("assessment_questions?select=id",session,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({assessment_id:questionForm.assessment_id,prompt:questionForm.prompt.trim(),question_type:questionForm.question_type,options,points:Number(questionForm.points),sequence:existing.length+1})});
+   if(!rows[0]?.id)throw new Error("Question could not be created.");
+   if(questionForm.correct_answer.trim()&&(questionForm.question_type==="multiple_choice"||questionForm.question_type==="true_false")){
+    await dbRequest("assessment_question_keys",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({question_id:rows[0].id,correct_answer:questionForm.correct_answer.trim()})});
+   }
+   setQuestionForm(x=>({...x,prompt:"",options:"",correct_answer:""}));await reload();setNotice("Question saved. The answer key remains private to administrators.");
+  }catch(e){setError(e instanceof Error?e.message:"Question could not be saved.")}finally{setBusy(false)}
+ }
+ async function publishAssessment(test:Assessment){
+  await updateRow("assessments?id=eq."+test.id,{status:test.status==="published"?"draft":"published"},"Assessment publication status updated.");
+ }
+ async function startAssessment(test:Assessment){
+  if(!session)return;setBusy(true);setError("");
+  try{
+   const rows=await dbRequest<AssessmentQuestion[]>("assessment_questions?select=id,assessment_id,prompt,question_type,options,points,sequence&assessment_id=eq."+test.id+"&order=sequence.asc",session);
+   if(!rows.length)throw new Error("This assessment has no published questions yet.");
+   setAssessmentQuestions(rows);setAnswersDraft({});setActiveAssessment(test);
+  }catch(e){setError(e instanceof Error?e.message:"Assessment could not be opened.")}finally{setBusy(false)}
+ }
+ async function submitAssessment(e:FormEvent){
+  e.preventDefault();if(!session||!activeAssessment)return;setBusy(true);setError("");setNotice("");
+  try{
+   const rows=await dbRequest<Array<{id:string}>>("assessment_attempts?select=id",session,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({assessment_id:activeAssessment.id,learner_id:session.user.id})});
+   const attemptId=rows[0]?.id;if(!attemptId)throw new Error("Could not create the assessment attempt.");
+   await dbRequest("assessment_answers",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(assessmentQuestions.map(q=>({attempt_id:attemptId,question_id:q.id,answer:answersDraft[q.id]||""})))});
+   await dbRequest("assessment_attempts?id=eq."+attemptId,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({submitted_at:new Date().toISOString()})});
+   const grade=await invokeEdgeFunction<{graded:boolean;auto_score:number;manual_questions:number;status:string}>("grade-assessment-attempt",session,{attempt_id:attemptId});
+   setNotice(grade.status==="graded"?"Assessment submitted and automatically marked. Score: "+grade.auto_score+".":"Assessment submitted. Objective score: "+grade.auto_score+". "+grade.manual_questions+" written response(s) await facilitator marking.");
+   setActiveAssessment(null);setAssessmentQuestions([]);setAnswersDraft({});await reload();
+  }catch(e){setError(e instanceof Error?e.message:"Assessment submission failed. Contact Dariva if the attempt appears locked.")}finally{setBusy(false)}
+ }
+ async function openManualMarking(attempt:Attempt){
+  if(!session)return;setBusy(true);setError("");
+  try{
+   const [answers,questions]=await Promise.all([
+    dbRequest<Answer[]>("assessment_answers?select=id,attempt_id,question_id,answer,awarded_points,marker_feedback&attempt_id=eq."+attempt.id,session),
+    dbRequest<AssessmentQuestion[]>("assessment_questions?select=id,assessment_id,prompt,question_type,options,points,sequence&assessment_id=eq."+attempt.assessment_id,session)
+   ]);
+   setManualAnswers(answers.map(a=>({...a,question:questions.find(q=>q.id===a.question_id)})));setManualAttempt(attempt);
+  }catch(e){setError(e instanceof Error?e.message:"Attempt responses could not be loaded.")}finally{setBusy(false)}
+ }
+ async function saveManualMarking(e:FormEvent){
+  e.preventDefault();if(!session||!manualAttempt)return;setBusy(true);setError("");setNotice("");
+  try{
+   for(const answer of manualAnswers){await dbRequest("assessment_answers?id=eq."+answer.id,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({awarded_points:Number(answer.awarded_points||0),marker_feedback:answer.marker_feedback||null})})}
+   const finalScore=manualAnswers.reduce((sum,a)=>sum+Number(a.awarded_points||0),0);
+   await dbRequest("assessment_attempts?id=eq."+manualAttempt.id,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({score:finalScore,grading_status:"graded",graded_by:session.user.id,graded_at:new Date().toISOString(),feedback:"Marked by an authorised Dariva facilitator."})});
+   setManualAttempt(null);setManualAnswers([]);await reload();setNotice("Assessment marked and final result saved.");
+  }catch(e){setError(e instanceof Error?e.message:"Manual marking could not be saved.")}finally{setBusy(false)}
  }
  async function addOrganisation(e:FormEvent){
   e.preventDefault();await insertRow("partner_organisations",{...organisationForm,owner_user_id:session?.user.id,status:"pending",registration_number:null,contact_phone:organisationForm.contact_phone||null,website_url:organisationForm.website_url||null,description:organisationForm.description||null},"Partner organisation submitted for review.");
