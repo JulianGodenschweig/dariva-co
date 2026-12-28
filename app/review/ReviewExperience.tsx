@@ -194,7 +194,7 @@ export default function ReviewExperience() {
   return <div className="dariva-review" id="top">
     <div className="dr-preview-strip"><span className="dr-preview-dot"/> PRIVATE DESIGN REVIEW <span className="dr-strip-divider"/> Dariva.co · Namibia & Africa <a href="#platform">Explore platform preview <ArrowUpRight size={12}/></a></div>
     <header className="dr-header">
-      <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img loading="lazy" decoding="async" src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
+      <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img loading="eager" fetchPriority="high" decoding="async" src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
       <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
