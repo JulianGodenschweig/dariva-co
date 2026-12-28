@@ -110,6 +110,7 @@ function PortalPreview() {
   const [active, setActive] = useState<keyof typeof roles>("learner");
   const [tab, setTab] = useState<"overview" | "learning" | "assessment" | "operations">("overview");
   const [answer, setAnswer] = useState("");
+  const [showRubric, setShowRubric] = useState(false);
   const current = roles[active];
   const tabs = [
     ["overview", "Overview"],
@@ -153,12 +154,13 @@ function PortalPreview() {
           <p className="dr-portal-disclaimer">The full curriculum is planned for 16 presentations per course each month. Sheena's prepared PowerPoint and PDF materials are intended to be uploaded by an authorised administrator; selected video content may also be included.</p>
         </div>}
         {tab === "assessment" && <div className="dr-portal-panel">
-          <div className="dr-portal-panel-head"><div><span className="dr-kicker">ASSESSMENT PREVIEW</span><h4>Knowledge check · sample question</h4></div><span className="dr-preview-tag">100-point assessment model</span></div>
-          <div className="dr-quiz-question"><span>QUESTION 01 · MULTIPLE CHOICE</span><b>Which response best demonstrates active listening?</b><p>Choose one answer to test the sample interaction.</p>
-            {["Interrupting to give advice immediately","Listening carefully and reflecting what the person said","Promising to solve the person's problem"].map((choice, i) => <button type="button" key={choice} className={answer === String(i) ? "dr-answer-selected" : ""} onClick={() => setAnswer(String(i))}><span>{String.fromCharCode(65+i)}</span>{choice}</button>)}
-            {answer !== "" && <p className={answer === "1" ? "dr-answer-feedback dr-answer-correct" : "dr-answer-feedback"}>{answer === "1" ? "Correct. Reflective listening helps the person feel heard without taking over." : "Not quite. Try again: active listening focuses on understanding and reflecting, not rushing to advise."}</p>}
+          <div className="dr-portal-panel-head"><div><span className="dr-kicker">ASSESSMENT PREVIEW</span><h4>Module 1 · Personal Development</h4></div><span className="dr-preview-tag">100-point test model</span></div>
+          <div className="dr-quiz-question"><span>QUESTION 1.1 · SHORT WRITTEN RESPONSE · 4 POINTS</span><b>Name the four steps in accepting and managing emotions and feelings.</b><p>This sample is based on the Module 1 test Sheena supplied. Write your answer, then reveal the facilitator's marking guide.</p>
+            <textarea className="dr-quiz-response" value={answer} onChange={e => { setAnswer(e.target.value); setShowRubric(false); }} placeholder="Write your four steps here..." rows={4} aria-label="Sample written assessment response"/>
+            <button type="button" className="dr-quiz-check" onClick={() => setShowRubric(true)} disabled={!answer.trim()}>View sample marking guide</button>
+            {showRubric && <div className="dr-answer-feedback dr-answer-correct"><b>Facilitator marking guide · 4 points</b><ol><li>Recognise or identify the feeling (name the feeling).</li><li>Experience and express the emotion.</li><li>Make choices about how to respond.</li><li>Get to the underlying feeling.</li></ol><small>In the live platform, written responses are submitted for facilitator marking.</small></div>}
           </div>
-          <div className="dr-marking-grid"><div><b>Auto-marked</b><span>Multiple-choice and true/false items can receive instant marks.</span></div><div><b>Facilitator-marked</b><span>Short written answers are reviewed by the lecturer or authorised coach.</span></div></div>
+          <div className="dr-marking-grid"><div><b>Auto-marked</b><span>Multiple-choice and true/false items can receive instant marks when configured by the lecturer.</span></div><div><b>Facilitator-marked</b><span>Written responses are reviewed against the lecturer's marking guide and awarded points.</span></div></div>
         </div>}
         {tab === "operations" && <div className="dr-portal-panel">
           <div className="dr-portal-panel-head"><div><span className="dr-kicker">ADMINISTRATOR WORKFLOW</span><h4>Manage learning, access & results</h4></div><span className="dr-preview-tag">Planned workflow</span></div>
