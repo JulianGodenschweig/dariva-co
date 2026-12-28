@@ -730,3 +730,22 @@
 .dr-route-card .dr-apply-subsidy{margin-top:22px}
 @media(max-width:800px){.dr-route-grid{grid-template-columns:1fr}.dr-route-hero{margin-bottom:22px}}
 @media(max-width:560px){.dr-route-page{padding:30px 14px 55px}.dr-route-card{padding:19px}.dr-route-hero h1{font-size:35px}}
+
+
+.dr-booking-stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 24px}
+.dr-booking-step{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 11px;border:1px solid #dce8f1;border-radius:10px;background:#f8fbfd;color:#71879a}
+.dr-booking-step>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#e9f0f5;color:#58738b;font-size:9px;font-weight:900}
+.dr-booking-step>b{font-size:10px;font-weight:850}
+.dr-booking-step.active{border-color:#77c7f1;background:#edf8ff;color:#174c70}
+.dr-booking-step.active>span{background:#188acb;color:#fff}
+.dr-booking-step.complete{border-color:#b7dfca;background:#f1faf5;color:#28734d}
+.dr-booking-step.complete>span{background:#d7f0e2;color:#28734d}
+.dr-booking-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.dr-route-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:11px 16px;border:1px solid #d6e2eb;border-radius:8px;background:#fff;color:#31516c;font-size:11px;font-weight:850;cursor:pointer}
+.dr-route-back:hover{border-color:#83c9ef;background:#f4faff}
+.dr-booking-hint{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;color:#668096;font-size:11px;line-height:1.7}
+.dr-booking-hint svg{flex:0 0 auto;margin-top:2px;color:#258fc9}
+.dr-booking-reference{display:grid;gap:7px;margin:20px 0;padding:16px;border:1px solid #c9e5f6;border-radius:10px;background:#f0f9ff;text-align:left}
+.dr-booking-reference>span{color:#5d829b;font-size:9px;font-weight:900;letter-spacing:.13em}
+.dr-booking-reference>strong{color:#15537d;font-size:20px;letter-spacing:.08em;overflow-wrap:anywhere}
+@media(max-width:540px){.dr-booking-stepper{gap:5px}.dr-booking-step{flex-direction:column;justify-content:center;gap:5px;padding:8px 4px}.dr-booking-step>b{font-size:9px;text-align:center}.dr-booking-actions{align-items:stretch}.dr-booking-actions>*{flex:1}.dr-booking-reference>strong{font-size:17px}}
