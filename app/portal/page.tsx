@@ -91,6 +91,7 @@ export default function PortalApp(){
 
  const [cohortForm,setCohortForm]=useState({programme_id:"",name:"",starts_on:"",ends_on:"",capacity:"15"});
  const [enrolmentForm,setEnrolmentForm]=useState({learner_id:"",cohort_id:""});
+ const [coachAssignForm,setCoachAssignForm]=useState({cohort_id:"",coach_id:""});
  const [lessonForm,setLessonForm]=useState({module_id:"",title:"",summary:"",resource_type:"pdf"});
  const [lessonFile,setLessonFile]=useState<File|null>(null);
  const [newsForm,setNewsForm]=useState({title:"",category:"update",excerpt:"",body_markdown:""});
