@@ -172,3 +172,15 @@ export async function updatePassword(newPassword: string) {
   if (!response.ok) throw new Error(data.msg || data.message || "Password could not be updated.");
   return data;
 }
+
+export async function downloadStorageFile(bucket: string, path: string, session: DarivaSession): Promise<Blob> {
+  const safePath = path.split("/").map((part) => encodeURIComponent(part)).join("/");
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/${encodeURIComponent(bucket)}/${safePath}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` },
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.message || "This private resource is not available to your account.");
+  }
+  return await response.blob();
+}
