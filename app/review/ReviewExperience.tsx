@@ -123,7 +123,7 @@ function PortalPreview() {
         })}
         <div className="dr-sidebar-foot"><LockKeyhole size={15}/><span>Role-based access<br/>planned for launch</span></div>
       </aside>
-      <main className="dr-portal-main">
+      <div className="dr-portal-main">
         <div className="dr-portal-welcome"><div><span className="dr-kicker">DARIVA DIGITAL PLATFORM</span><h3>{current.heading}</h3><p>{current.description}</p></div><div className="dr-portal-avatar">D</div></div>
         <div className="dr-portal-cards">
           <div><span>PROGRAMME</span><b>3-month pathway</b><small>Personal growth → counselling skills → leadership</small></div>
