@@ -81,6 +81,7 @@ export default function PortalApp(){
  const [answersDraft,setAnswersDraft]=useState<Record<string,string>>({});
  const [manualAttempt,setManualAttempt]=useState<Attempt|null>(null);
  const [manualAnswers,setManualAnswers]=useState<Array<Answer & {question?:AssessmentQuestion}>>([]);
+ const [moduleForm,setModuleForm]=useState({programme_id:""});
  const [assessmentForm,setAssessmentForm]=useState({module_id:"",title:"",instructions:"",total_points:"100",pass_mark:"50"});
  const [questionForm,setQuestionForm]=useState({assessment_id:"",prompt:"",question_type:"multiple_choice",options:"",correct_answer:"",points:"1"});
  const [assessments,setAssessments]=useState<Assessment[]>([]),[news,setNews]=useState<NewsPost[]>([]);
