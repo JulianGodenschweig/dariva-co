@@ -281,9 +281,14 @@ export default function PortalApp(){
    const attemptId=rows[0]?.id;if(!attemptId)throw new Error("Could not create the assessment attempt.");
    await dbRequest("assessment_answers",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(assessmentQuestions.map(q=>({attempt_id:attemptId,question_id:q.id,answer:answersDraft[q.id]||""})))});
    await dbRequest("assessment_attempts?id=eq."+attemptId,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({submitted_at:new Date().toISOString()})});
-   const grade=await invokeEdgeFunction<{graded:boolean;auto_score:number;manual_questions:number;status:string}>("grade-assessment-attempt",session,{attempt_id:attemptId});
-   setNotice(grade.status==="graded"?"Assessment submitted and automatically marked. Score: "+grade.auto_score+".":"Assessment submitted. Objective score: "+grade.auto_score+". "+grade.manual_questions+" written response(s) await facilitator marking.");
-   setActiveAssessment(null);setAssessmentQuestions([]);setAnswersDraft({});await reload();
+   let resultText="Assessment submitted. The facilitator will review any written responses.";
+   try{
+    const grade=await invokeEdgeFunction<{graded:boolean;auto_score:number;manual_questions:number;status:string}>("grade-assessment-attempt",session,{attempt_id:attemptId});
+    resultText=grade.status==="graded"?"Assessment submitted and automatically marked. Score: "+grade.auto_score+".":"Assessment submitted. Objective score: "+grade.auto_score+". "+grade.manual_questions+" written response(s) await facilitator marking.";
+   }catch{
+    resultText="Assessment submitted successfully. Automatic marking is temporarily unavailable, so Dariva's facilitator will review it.";
+   }
+   setNotice(resultText);setActiveAssessment(null);setAssessmentQuestions([]);setAnswersDraft({});await reload();
   }catch(e){setError(e instanceof Error?e.message:"Assessment submission failed. Contact Dariva if the attempt appears locked.")}finally{setBusy(false)}
  }
  async function openManualMarking(attempt:Attempt){
