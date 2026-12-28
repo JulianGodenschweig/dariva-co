@@ -144,6 +144,23 @@ try {
           checks++;
         }
 
+        await page.goto("http://127.0.0.1:4173/dariva-co/portal/", { waitUntil: "networkidle" });
+        assert.equal(await page.locator(".dp-auth-head a").first().getAttribute("href"), "/", "Portal logo must return home");
+        assert.equal(await page.locator(".dp-auth-head a").nth(1).getAttribute("href"), "/", "Portal website link must return home");
+        await page.getByRole("button", { name: "Forgot password?" }).click();
+        await page.getByRole("heading", { name: "Reset your password." }).waitFor();
+        await page.getByRole("button", { name: "Back to sign in" }).click();
+        await page.getByRole("button", { name: "Create account" }).click();
+        await page.getByLabel("Full name").waitFor();
+
+        await page.goto("http://127.0.0.1:4173/dariva-co/portal/#error=access_denied&error_code=otp_expired&error_description=Email%20link%20expired", { waitUntil: "networkidle" });
+        await page.getByRole("alert").filter({ hasText: "This password reset link has expired." }).waitFor();
+        checks += 6;
+
+        await page.goto("http://127.0.0.1:4173/dariva-co/contact/", { waitUntil: "networkidle" });
+        assert.equal(await page.locator(".dr-public-apply").getAttribute("href"), "/apply", "Public Apply button must use the single /apply route");
+        checks++;
+
         if (viewport.width <= 390) {
           await page.goto("http://127.0.0.1:4173/dariva-co/", { waitUntil: "networkidle" });
           await page.getByRole("button", { name: "Open menu" }).click();
