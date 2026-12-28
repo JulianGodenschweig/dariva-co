@@ -6,7 +6,7 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, CirclePlay,
   Compass, GraduationCap, HeartHandshake, Menu, ShieldCheck,
   Sparkles, Waves, X, CalendarDays, Clock3, LockKeyhole, LayoutDashboard,
-  BookOpen, UserRound, Leaf, Globe2, MoveUpRight
+  BookOpen, UserRound, Globe2
 } from "lucide-react";
 
 const programmes = [
