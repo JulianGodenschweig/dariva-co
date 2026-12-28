@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/portal", "/review"]
+      disallow: ["/portal"]
     },
     sitemap: "https://dariva.co/sitemap.xml"
   };
