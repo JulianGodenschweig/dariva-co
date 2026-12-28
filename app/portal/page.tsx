@@ -18,21 +18,27 @@ type Module={id:string;programme_id:string;title:string;description:string|null;
 type Application={id:string;full_name:string;email:string;phone:string|null;town:string|null;status:string;created_at:string;programme_id:string|null};
 type Cohort={id:string;programme_id:string;name:string;starts_on:string|null;ends_on:string|null;capacity:number;is_open:boolean};
 type Payment={id:string;learner_id:string;enrolment_id:string|null;amount_nad:number;payment_reference:string|null;proof_path:string|null;status:string;created_at:string};
-type Enrolment={id:string;learner_id:string;cohort_id:string;status:string;cohorts?:{id:string;name:string;programme_id:string}|null};\ntype CoachAssignment={cohort_id:string;coach_id:string;assigned_at:string};
+type Enrolment={id:string;learner_id:string;cohort_id:string;status:string;cohorts?:{id:string;name:string;programme_id:string}|null};
+type CoachAssignment={cohort_id:string;coach_id:string;assigned_at:string};
 type Lesson={id:string;module_id:string;title:string;summary:string|null;resource_path:string|null;resource_type:string|null;sequence:number};
 type Progress={id:string;lesson_id:string;completed_at:string|null};
-type Assessment={id:string;module_id:string;title:string;instructions:string|null;total_points:number;pass_mark:number;status:string};\ntype Attempt={id:string;assessment_id:string;learner_id:string;submitted_at:string|null;score:number|null;auto_score:number|null;grading_status:string;created_at:string};\ntype AssessmentQuestion={id:string;assessment_id:string;prompt:string;question_type:string;options:any;points:number;sequence:number};\ntype Answer={id:string;attempt_id:string;question_id:string;answer:any;awarded_points:number|null;marker_feedback:string|null};
+type Assessment={id:string;module_id:string;title:string;instructions:string|null;total_points:number;pass_mark:number;status:string};
+type Attempt={id:string;assessment_id:string;learner_id:string;submitted_at:string|null;score:number|null;auto_score:number|null;grading_status:string;created_at:string};
+type AssessmentQuestion={id:string;assessment_id:string;prompt:string;question_type:string;options:any;points:number;sequence:number};
+type Answer={id:string;attempt_id:string;question_id:string;answer:any;awarded_points:number|null;marker_feedback:string|null};
 type NewsPost={id:string;title:string;slug:string;excerpt:string|null;body_markdown:string;category:string;status:string;published_at:string|null};
 type Opportunity={id:string;organisation_id:string;title:string;slug:string;opportunity_type:string;summary:string;description:string;location:string|null;region:string|null;status:string;closes_at:string|null};
 type Organisation={id:string;name:string;contact_email:string;status:string;owner_user_id:string|null;organisation_type:string};
-type Outbox={id:string;event_type:string;subject:string;status:string;created_at:string};\ntype ContactMessage={id:string;name:string;email:string;organisation:string|null;topic:string;message:string;status:string;created_at:string};
+type Outbox={id:string;event_type:string;subject:string;status:string;created_at:string};
+type ContactMessage={id:string;name:string;email:string;organisation:string|null;topic:string;message:string;status:string;created_at:string};
 type Audit={id:number;action:string;entity_type:string;entity_id:string|null;created_at:string};
 type TabId="overview"|"applications"|"learners"|"learning"|"assessments"|"cohorts"|"payments"|"opportunities"|"news"|"team"|"reports"|"notifications"|"settings";
 const tabs:{id:TabId;label:string;icon:any;scope:string[]}[]=[
  {id:"overview",label:"Overview",icon:LayoutDashboard,scope:["all"]},
  {id:"applications",label:"Applications",icon:ClipboardList,scope:["admin"]},
  {id:"learners",label:"Learners",icon:Users,scope:["admin","coach"]},
- {id:"learning",label:"Learning & content",icon:BookOpen,scope:["admin","coach","learner"]},\n {id:"assessments",label:"Assessments & marking",icon:FileText,scope:["admin","coach","learner"]},
+ {id:"learning",label:"Learning & content",icon:BookOpen,scope:["admin","coach","learner"]},
+ {id:"assessments",label:"Assessments & marking",icon:FileText,scope:["admin","coach","learner"]},
  {id:"cohorts",label:"Cohorts",icon:CalendarDays,scope:["admin","coach"]},
  {id:"payments",label:"Payments",icon:Wallet,scope:["admin","learner"]},
  {id:"opportunities",label:"Opportunities",icon:BriefcaseBusiness,scope:["admin","partner","learner"]},
@@ -55,7 +61,9 @@ export default function PortalApp(){
  const [drawer,setDrawer]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
- const [authMode,setAuthMode]=useState<"login"|"signup"|"reset">("login");\n const [passwordResetMode,setPasswordResetMode]=useState(false);\n const [newPassword,setNewPassword]=useState("");
+ const [authMode,setAuthMode]=useState<"login"|"signup"|"reset">("login");
+ const [passwordResetMode,setPasswordResetMode]=useState(false);
+ const [newPassword,setNewPassword]=useState("");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[fullName,setFullName]=useState(""),[resetEmail,setResetEmail]=useState("");
  const [search,setSearch]=useState("");
 
@@ -63,13 +71,23 @@ export default function PortalApp(){
  const [applications,setApplications]=useState<Application[]>([]),[profiles,setProfiles]=useState<Profile[]>([]);
  const [userRoles,setUserRoles]=useState<RoleRow[]>([]),[cohorts,setCohorts]=useState<Cohort[]>([]);
  const [payments,setPayments]=useState<Payment[]>([]),[enrolments,setEnrolments]=useState<Enrolment[]>([]);
- const [lessons,setLessons]=useState<Lesson[]>([]),[progress,setProgress]=useState<Progress[]>([]);\n const [attempts,setAttempts]=useState<Attempt[]>([]);\n const [assessmentQuestions,setAssessmentQuestions]=useState<AssessmentQuestion[]>([]);\n const [activeAssessment,setActiveAssessment]=useState<Assessment|null>(null);\n const [answersDraft,setAnswersDraft]=useState<Record<string,string>>({});\n const [manualAttempt,setManualAttempt]=useState<Attempt|null>(null);\n const [manualAnswers,setManualAnswers]=useState<Array<Answer & {question?:AssessmentQuestion}>>([]);\n const [assessmentForm,setAssessmentForm]=useState({module_id:"",title:"",instructions:"",total_points:"100",pass_mark:"50"});\n const [questionForm,setQuestionForm]=useState({assessment_id:"",prompt:"",question_type:"multiple_choice",options:"",correct_answer:"",points:"1"});
+ const [lessons,setLessons]=useState<Lesson[]>([]),[progress,setProgress]=useState<Progress[]>([]);
+ const [attempts,setAttempts]=useState<Attempt[]>([]);
+ const [assessmentQuestions,setAssessmentQuestions]=useState<AssessmentQuestion[]>([]);
+ const [activeAssessment,setActiveAssessment]=useState<Assessment|null>(null);
+ const [answersDraft,setAnswersDraft]=useState<Record<string,string>>({});
+ const [manualAttempt,setManualAttempt]=useState<Attempt|null>(null);
+ const [manualAnswers,setManualAnswers]=useState<Array<Answer & {question?:AssessmentQuestion}>>([]);
+ const [assessmentForm,setAssessmentForm]=useState({module_id:"",title:"",instructions:"",total_points:"100",pass_mark:"50"});
+ const [questionForm,setQuestionForm]=useState({assessment_id:"",prompt:"",question_type:"multiple_choice",options:"",correct_answer:"",points:"1"});
  const [assessments,setAssessments]=useState<Assessment[]>([]),[news,setNews]=useState<NewsPost[]>([]);
  const [opportunities,setOpportunities]=useState<Opportunity[]>([]),[organisations,setOrganisations]=useState<Organisation[]>([]);
- const [outbox,setOutbox]=useState<Outbox[]>([]),[audit,setAudit]=useState<Audit[]>([]);\n const [contacts,setContacts]=useState<ContactMessage[]>([]);
+ const [outbox,setOutbox]=useState<Outbox[]>([]),[audit,setAudit]=useState<Audit[]>([]);
+ const [contacts,setContacts]=useState<ContactMessage[]>([]);
  const [paymentText,setPaymentText]=useState("");
 
- const [cohortForm,setCohortForm]=useState({programme_id:"",name:"",starts_on:"",ends_on:"",capacity:"15"});\n const [enrolmentForm,setEnrolmentForm]=useState({learner_id:"",cohort_id:""});
+ const [cohortForm,setCohortForm]=useState({programme_id:"",name:"",starts_on:"",ends_on:"",capacity:"15"});
+ const [enrolmentForm,setEnrolmentForm]=useState({learner_id:"",cohort_id:""});
  const [lessonForm,setLessonForm]=useState({module_id:"",title:"",summary:"",resource_type:"pdf"});
  const [lessonFile,setLessonFile]=useState<File|null>(null);
  const [newsForm,setNewsForm]=useState({title:"",category:"update",excerpt:"",body_markdown:""});
@@ -103,7 +121,8 @@ export default function PortalApp(){
     dbRequest<RoleRow[]>("user_roles?select=user_id,role",current),
     dbRequest<Cohort[]>("cohorts?select=id,programme_id,name,starts_on,ends_on,capacity,is_open&order=created_at.desc",current),
     dbRequest<Payment[]>("payments?select=id,learner_id,enrolment_id,amount_nad,payment_reference,proof_path,status,created_at&order=created_at.desc&limit=500",current),
-    dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&order=created_at.desc&limit=500",current),\n    dbRequest<CoachAssignment[]>("cohort_coaches?select=cohort_id,coach_id,assigned_at&order=assigned_at.desc",current),
+    dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&order=created_at.desc&limit=500",current),
+    dbRequest<CoachAssignment[]>("cohort_coaches?select=cohort_id,coach_id,assigned_at&order=assigned_at.desc",current),
     dbRequest<Organisation[]>("partner_organisations?select=id,name,contact_email,status,owner_user_id,organisation_type&order=created_at.desc",current),
     dbRequest<Opportunity[]>("opportunities?select=id,organisation_id,title,slug,opportunity_type,summary,description,location,region,status,closes_at&order=created_at.desc",current),
     dbRequest<NewsPost[]>("news_posts?select=id,title,slug,excerpt,body_markdown,category,status,published_at&order=created_at.desc",current),
