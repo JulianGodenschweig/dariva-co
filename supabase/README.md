@@ -5,77 +5,90 @@ Project reference: `wahsvincorrcilbpngpn`
 Region: `eu-west-1` (Ireland)  
 Project URL: `https://wahsvincorrcilbpngpn.supabase.co`
 
-The new project is separate from the earlier Supabase account. It starts with an empty database and does not contain data from the previous project.
+This project is separate from the earlier Supabase project. It currently has no migrated user accounts or learner records from the previous system.
 
-## Applied database migrations
+## Remote migration history
 
-1. `dariva_lms_foundation` — profiles, trusted role assignments, programme and cohort structure, applications, enrolments, modules, lessons, progress, assessments, answers, payments, certificates and coach assignments.
-2. `dariva_seed_and_storage_security` — automatic learner profile/role creation, Dariva's three programme modules, private storage buckets and storage policies.
-3. `dariva_lms_api_privileges` — least-privilege API grants.
-4. `dariva_lms_rls_hardening` — application, lesson, assessment, progress, attempt and payment policy restrictions.
-5. `dariva_lms_function_and_content_hardening` — restricts role helper execution and course lesson visibility.
-6. `dariva_public_policy_function_fix` — keeps public programme/module reads independent of authenticated-only helper functions.
+The active Supabase project records these 20 migrations:
 
+1. `20261228153428 dariva_lms_foundation`
+2. `20261228153456 dariva_seed_and_storage_security`
+3. `20261228153654 dariva_lms_api_privileges`
+4. `20261228153709 dariva_lms_rls_hardening`
+5. `20261228153746 dariva_lms_function_and_content_hardening`
+6. `20261228153920 dariva_public_policy_function_fix`
+7. `20261228200526 dariva_expand_roles`
+8. `20261228200604 dariva_platform_admin_youth_foundation`
+9. `20261228200632 dariva_rls_public_and_audit_fixes`
+10. `20261228201046 dariva_owner_access_enrolments_and_assessments`
+11. `20261228202123 dariva_queue_all_platform_activity`
+12. `20261228202352 dariva_assessment_submission_and_marking_controls`
+13. `20261228202405 dariva_assessment_grading_service_bypass`
+14. `20261228203025 dariva_super_admin_inherits_admin_access`
+15. `20261228203033 dariva_restrict_role_grants_to_super_admin`
+16. `20261228203051 dariva_profiles_and_submission_policy_hardening`
+17. `20261228203443 dariva_applicant_status_read_access`
+18. `20261228203657 dariva_coach_scope_read_access`
+19. `20261228203920 dariva_enrolment_and_assessment_notification_events`
+20. `20261228210415 dariva_minimize_public_data_api_grants`
 
-6. `dariva_queue_all_platform_activity` — queues application, partner, opportunity, payment and opportunity-application events for the administrator digest.
-7. `dariva_assessment_submission_and_marking_controls` — adds automatic/manual assessment grading status and protects learner grading fields.
-8. `dariva_assessment_grading_service_bypass` — allows the trusted grading service to update protected grading results.
-9. `dariva_super_admin_inherits_admin_access` — gives the verified owner all admin capabilities.
-10. `dariva_restrict_role_grants_to_super_admin` — prevents ordinary administrators from modifying protected role assignments.
-11. `dariva_profiles_and_submission_policy_hardening` — protects auth email fields, payment proof ownership and assessment answer ownership.
-\nAll 16 public tables have Row Level Security enabled. Do not run the older files in `supabase/sql/01_profiles.sql` through `04_course_settings.sql` against this project: they describe an earlier student/lecturer schema and are not the active schema.
+The latest grant-hardening migration is committed at `supabase/migrations/20261228210415_dariva_minimize_public_data_api_grants.sql`. The SQL files for the earlier remote migrations are not yet mirrored in this repository; export and commit a complete baseline before attempting a clean-room database rebuild.
+
+All 27 public tables currently have Row Level Security enabled. Anonymous access is limited to the public columns required by published programme, module, cohort, newsroom, opportunity and verified-partner pages, plus insert-only access for the public application and contact forms. Broad anonymous table grants have been removed. Authenticated users remain subject to table-specific RLS policies; direct TRUNCATE, REFERENCES and TRIGGER privileges have been removed from the authenticated role.
+
+Do not run the older files in `supabase/sql/01_profiles.sql` through `04_course_settings.sql` against this project. They describe an earlier student/lecturer schema.
 
 ## First administrator bootstrap
 
 1. Sheena registers at `/portal` using the official address `dariva.co001@gmail.com`.
-2. Sheena completes the email verification link sent by Supabase Auth. The database trigger recognises the verified owner address and assigns the protected `super_admin` role automatically.
-3. Sign out and sign in again. The role is read from `public.user_roles`, never from editable user metadata.
-4. Only this `super_admin` can invite or promote additional administrators through the Team & Access area. Ordinary administrators cannot grant themselves or others administrator roles.
-5. Invitees must register with the exact invited email address. Existing accounts have their role assigned by the server-side invitation function.
+2. She completes the Supabase email-verification link.
+3. The database trigger recognises the verified owner address and assigns the protected `super_admin` role.
+4. She signs out and signs in again so the portal loads the assigned role.
+5. Only the super administrator can invite or promote administrators through Team & Access. Invitees must register with the exact invited email.
 
-Do not manually create a role for an unknown user ID. Do not share passwords, verification codes, service-role keys or database connection strings.
+The current project has no registered profiles or user-role records yet. Do not manually assign a role to an unknown user ID. Never share passwords, verification codes, service-role keys or database connection strings.
 
 ## Frontend configuration
 
-The browser client uses only the Supabase project URL and publishable key. These are public identifiers and are protected by database policies. Configure the same values in Netlify as:
+The browser client uses only the project URL and publishable key. Configure these in Netlify:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (value is the modern publishable key)
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Never place a service-role or secret key in `NEXT_PUBLIC_*`, frontend source, or Git.
+Never place a service-role or secret key in `NEXT_PUBLIC_*`, frontend source or Git.
 
-## Current functional scope
+## Current application behaviour
 
-- Email/password signup and sign-in.
-- Automatic learner profile and learner-role provisioning.
-- Public programme application submission.
-- Admin application review and status changes.
-- Published programme/module outline display.
-- Database groundwork for cohorts, enrolments, lessons, progress, assessments, payment verification and certificates.
-- Private storage buckets for course materials, payment proofs and certificates.
+- Email/password signup, sign-in and password recovery are implemented in the portal.
+- New accounts receive learner access. Staff roles are assigned server-side.
+- Public programme applications are stored in `applications`.
+- Public contact enquiries and coaching-session requests are stored in `contact_messages`.
+- Booking is a three-step preferred-time request, not an instant calendar booking. Dariva must check availability and confirm the appointment directly. The page does not claim a slot is booked.
+- The administrator Notifications area loads contact and booking requests, displays the outbox, and offers a manual activity-spreadsheet email action.
+- The `deliver-notifications` Edge Function is deployed and supports application, booking/contact, partner, opportunity, payment, enrolment and assessment events. Booking emails include the request reference and preferred date/time/format, but omit optional personal notes.
+- Published news and opportunities are read from Supabase. Empty states are expected until the team publishes content.
+- The portal contains initial learner, coach, partner and administrator workflows for applications, cohorts, learning content, assessments, payments, opportunities, newsroom, reports and team access. This remains an initial connected LMS release and requires role-by-role acceptance testing and approved course content.
 
-The learner portal is an initial connected release, not the finished LMS. Lesson delivery, graded assessment workflow, coach cohort tools, payment verification UI, certificate issuing, account recovery and operational reporting still need implementation and acceptance testing.
+## Email delivery
+
+The activity digest is manually triggered from the administrator Notifications page; it is not an automatic real-time or scheduled email. Configure these Supabase Edge Function secrets before sending:
+
+- `RESEND_API_KEY`
+- `DARIVA_FROM_EMAIL` (a verified sender)
+- `DARIVA_ADMIN_EMAIL` (optional; defaults to `dariva.co001@gmail.com`)
+- `DARIVA_PUBLIC_URL` (optional; defaults to `https://dariva.co`)
+
+Without the Resend key and verified sender, the function returns a configuration error and keeps queued events available for retry. Do not paste secret keys into chat or commit them to Git.
 
 ## Production checklist
 
-- Configure the allowed Auth redirect URLs for the production Dariva domain and Netlify preview domain.\n- Configure the Resend API key, verified sending address and administrator recipient as Supabase Edge Function secrets before email digests and team invitation emails can be delivered.
-- Verify email confirmation and password-reset flows.
-- Bootstrap and test the first admin account.
-- Test anon, learner, coach and admin access with separate accounts.
-- Add CAPTCHA/rate limiting to public application submission before broad public launch.
-- Upload only approved course content; confirm the June 2026 LMS blueprint and source assessment files before creating graded tests.
+- Add `https://dariva.co/portal*` to Supabase Auth's allowed redirect URLs, plus the exact Netlify preview URL pattern used for testing.
+- Configure and verify the Resend sender and required Edge Function secrets.
+- Have Sheena bootstrap the first super-administrator account and test sign-in, email verification and password recovery.
+- Test public application and contact submissions, booking requests, admin visibility and spreadsheet delivery.
+- Test separate learner, coach, partner, administrator and super-administrator accounts.
+- Add CAPTCHA/rate limiting to public forms before broad public launch.
+- Confirm programme fees, cohort dates, course material, assessment content and payment instructions with Dariva.
+- Add a real availability source/calendar integration before presenting preferred times as instant bookable slots.
 - Obtain Dariva's approval before switching production traffic or accepting real applications/payments.
-
-## Additional security and role hardening
-
-Additional tracked migrations applied to the active Supabase project:
-
-- `dariva_public_policy_function_fix` — prevents anonymous programme and module reads from invoking authenticated-only helper functions.
-- `dariva_applicant_status_read_access` — lets authenticated applicants see only their own application status.
-- `dariva_coach_scope_read_access` — gives a coach access only to assigned cohort records, learner profiles, progress and assessment responses.\n- `dariva_enrolment_and_assessment_notification_events` — queues cohort enrolment changes and submitted assessments for the administrator digest.
-- `dariva_super_admin_inherits_admin_access` — ensures the verified owner has the full administrator data scope.
-- `dariva_restrict_role_grants_to_super_admin` — locks role assignment to the super administrator.
-- `dariva_profiles_and_submission_policy_hardening` — makes account email immutable from the profile form and binds receipt uploads and assessment answers to the authenticated learner.
-- `dariva_assessment_submission_and_marking_controls` — prevents learners from altering marks and grading metadata.
-- `dariva_assessment_grading_service_bypass` — allows the trusted grading function to store calculated marks.
 
