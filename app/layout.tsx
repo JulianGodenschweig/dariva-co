@@ -45,7 +45,6 @@ export const metadata: Metadata = {
   authors: [{ name: org.name }],
   creator: org.name,
   publisher: org.name,
-  alternates: { canonical: "https://www.dariva.co" },
   openGraph: {
     title: "Dariva.co | Mental Wellness for Namibia & Africa",
     description:
