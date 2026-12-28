@@ -70,6 +70,7 @@ const engines = [
 let checks = 0;
 try {
   for (const engine of engines) {
+    const engineName = engine.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
     const browser = await engine.type.launch({ headless: true });
     try {
       for (const viewport of engine.sizes) {
@@ -119,6 +120,11 @@ try {
               overlaps,
             };
           });
+          const routeName = route.replace(/^\\/+|\\/+$/g, "").replaceAll("/", "-") || "home";
+          await page.screenshot({
+            path: resolve(screenshots, `${engineName}-${viewport.width}-${routeName}.png`),
+            fullPage: true,
+          });
           assert.ok(result.hasMainText, `${engine.name} ${viewport.width}px ${route}: empty main content`);
           assert.ok(result.heroImageCoversStage, `${engine.name} ${viewport.width}px ${route}: hero image does not fill its viewport stage`);
           assert.ok(result.documentWidth <= result.width + 1, `${engine.name} ${viewport.width}px ${route}: horizontal overflow ${result.documentWidth}px > ${result.width}px`);
@@ -135,26 +141,24 @@ try {
             const response = await page.request.get(href);
             assert.equal(response.status(), 200, `${engine.name} ${viewport.width}px ${route}: broken internal link ${href}`);
           }
-          const routeName = route.replace(/^\\/+|\\/+$/g, "").replaceAll("/", "-") || "home";
-          const engineName = engine.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
-          await page.screenshot({
-            path: resolve(screenshots, `${engineName}-${viewport.width}-${routeName}.png`),
-            fullPage: true,
-          });
           checks++;
         }
 
         await page.goto("http://127.0.0.1:4173/dariva-co/portal/", { waitUntil: "networkidle" });
+        await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-login.png`), fullPage: true });
         assert.equal(await page.locator(".dp-auth-head a").first().getAttribute("href"), "/", "Portal logo must return home");
         assert.equal(await page.locator(".dp-auth-head a").nth(1).getAttribute("href"), "/", "Portal website link must return home");
         await page.getByRole("button", { name: "Forgot password?" }).click();
         await page.getByRole("heading", { name: "Reset your password." }).waitFor();
+        await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-reset.png`), fullPage: true });
         await page.getByRole("button", { name: "Back to sign in" }).click();
         await page.getByRole("button", { name: "Create account" }).click();
         await page.getByLabel("Full name").waitFor();
+        await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-signup.png`), fullPage: true });
 
         await page.goto("http://127.0.0.1:4173/dariva-co/portal/#error=access_denied&error_code=otp_expired&error_description=Email%20link%20expired", { waitUntil: "networkidle" });
         await page.getByRole("alert").filter({ hasText: "This password reset link has expired." }).waitFor();
+        await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-expired-link.png`), fullPage: true });
         checks += 6;
 
         await page.goto("http://127.0.0.1:4173/dariva-co/contact/", { waitUntil: "networkidle" });
@@ -165,6 +169,7 @@ try {
           await page.goto("http://127.0.0.1:4173/dariva-co/", { waitUntil: "networkidle" });
           await page.getByRole("button", { name: "Open menu" }).click();
           await page.locator("#mobile-nav").waitFor({ state: "visible" });
+          await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-mobile-menu.png`), fullPage: true });
           const menuMetrics = await page.locator("#mobile-nav").evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
           assert.ok(menuMetrics.scrollWidth <= menuMetrics.clientWidth + 1, `${engine.name}: mobile menu horizontal overflow`);
           checks++;
