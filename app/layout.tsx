@@ -21,7 +21,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.dariva.co"),
+  metadataBase: new URL("https://dariva.co"),
   title: {
     default: "Dariva.co | Mental Wellness for Namibia & Africa",
     template: "%s | Dariva.co",
