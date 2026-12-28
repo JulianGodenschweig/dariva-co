@@ -119,8 +119,23 @@ export async function downloadStorageFile(bucket: string, path: string, session:
 }
 
 export async function recoverSessionFromUrl(): Promise<DarivaSession | null> {
-  if (typeof window === "undefined" || !window.location.hash) return null;
+  if (typeof window === "undefined") return null;
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const queryParams = new URLSearchParams(window.location.search);
+  const authError = params.get("error_code") || params.get("error")
+    || queryParams.get("error_code") || queryParams.get("error");
+  if (authError) {
+    const detail = params.get("error_description") || queryParams.get("error_description") || "";
+    const cleanUrl = new URL(window.location.href);
+    ["error", "error_code", "error_description"].forEach(key => cleanUrl.searchParams.delete(key));
+    cleanUrl.hash = "";
+    window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+    const expired = /expired|otp_expired/i.test(`${authError} ${detail}`);
+    throw new Error(expired
+      ? "This password reset link has expired. Request a new one."
+      : "This password reset link is invalid. Request a new one.");
+  }
+  if (!window.location.hash) return null;
   const accessToken = params.get("access_token");
   const refreshToken = params.get("refresh_token");
   if (!accessToken || !refreshToken || params.get("type") !== "recovery") return null;
