@@ -17,7 +17,7 @@ permissions:
 
 # Let a running deploy finish; queue at most one more.
 concurrency:
-  group: pages
+  group: pages-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
