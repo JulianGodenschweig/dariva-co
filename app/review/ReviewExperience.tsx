@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, HeartHandshake, Menu,
@@ -71,7 +71,7 @@ function ReviewModal({ open, close }: { open: boolean; close: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [purpose, setPurpose] = useState("Support a subsidised training place");
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const subject = encodeURIComponent("Dariva.co contribution enquiry");
     const body = encodeURIComponent(
@@ -166,7 +166,7 @@ export default function ReviewExperience() {
     <header className="dr-header">
       <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
-      <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { setPortalOpen(true); document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
+      <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
     <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a></motion.nav>}</AnimatePresence>
