@@ -189,7 +189,7 @@ try {
 
       const calm = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
       const calmPage = await calm.newPage();
-      await calmPage.goto("http://127.0.0.1:4173/dariva-co/", { waitUntil: "networkidle" });
+      await calmPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
       assert.ok(await calmPage.locator("main h1").first().isVisible(), `${engine.name}: reduced-motion hero heading is not visible`);
       checks++;
       await calm.close();
