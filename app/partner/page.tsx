@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Partner With Us",
   description:
     "Dariva.co welcomes partnerships with government, NGOs, businesses, schools, churches, donors and international organisations.",
+  alternates: { canonical: "https://dariva.co/partner" },
 };
 
 export default function PartnerPage() {
