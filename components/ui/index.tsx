@@ -18,7 +18,7 @@ export function Button({
   external = false,
 }: ButtonProps) {
   const base =
-    "group inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide transition-all duration-300";
+    "group inline-flex min-h-12 items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-azure";
   const styles = {
     solid:
       "bg-azure text-ink hover:bg-azure-light hover:shadow-[0_0_36px_-6px_rgba(42,168,246,0.6)]",

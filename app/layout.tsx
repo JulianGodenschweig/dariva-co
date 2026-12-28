@@ -3,6 +3,7 @@ import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import MobileActionBar from "@/components/layout/MobileActionBar";
 import { org } from "@/lib/site";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -151,12 +152,13 @@ export default function RootLayout({
         <Navbar />
         <main id="main">{children}</main>
         <Footer />
+        <MobileActionBar />
         <a
           href={org.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Message Dariva.co on WhatsApp"
-          className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-royal shadow-[0_8px_30px_-6px_rgba(26,33,216,0.7)] transition-transform duration-300 hover:scale-110 sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
+          className="fixed bottom-5 right-5 z-40 hidden h-12 w-12 sm:flex items-center justify-center rounded-full bg-royal shadow-[0_8px_30px_-6px_rgba(26,33,216,0.7)] transition-transform duration-300 hover:scale-110 sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
         >
           <svg
             width="26"
