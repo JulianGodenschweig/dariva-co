@@ -18,7 +18,7 @@ permissions:
 # Let a running deploy finish; queue at most one more.
 concurrency:
   group: pages-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -48,7 +48,7 @@ jobs:
         run: npm install --no-save --package-lock=false playwright
 
       - name: Install Chromium and WebKit browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install chromium webkit
 
       - name: Check responsive layouts against the static export
         env:
