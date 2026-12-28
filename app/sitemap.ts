@@ -4,7 +4,7 @@ const base = "https://www.dariva.co";
 const routes = [
   "/", "/about", "/programmes", "/business", "/community-counsellor",
   "/impact", "/resources", "/partner", "/contact", "/apply",
-  "/news", "/opportunities"
+  "/news", "/opportunities", "/book"
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
