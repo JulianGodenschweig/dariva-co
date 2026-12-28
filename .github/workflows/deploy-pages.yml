@@ -64,6 +64,8 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: Check responsive layouts across browsers and viewports
+        env:
+          DARIVA_BASE_URL: ${{ github.event_name == 'pull_request' && format('https://deploy-preview-{0}--darivaco.netlify.app', github.event.pull_request.number) || '' }}
         run: node scripts/responsive-smoke.mjs
 
       - name: Upload responsive browser screenshots
