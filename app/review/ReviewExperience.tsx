@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, CirclePlay,
-  Compass, CreditCard, GraduationCap, HeartHandshake, Menu, ShieldCheck,
+  Compass, GraduationCap, HeartHandshake, Menu, ShieldCheck,
   Sparkles, Waves, X, CalendarDays, Clock3, LockKeyhole, LayoutDashboard,
   BookOpen, UserRound, Leaf, Globe2, MoveUpRight
 } from "lucide-react";
@@ -59,7 +59,7 @@ export default function ReviewExperience() {
   const [dashboardTab,setDashboardTab]=useState("overview");
   const stats=useMemo(()=>[{n:"01",label:"Discover"},{n:"02",label:"Learn"},{n:"03",label:"Practice"},{n:"04",label:"Grow"}],[]);
   const nav=[["Our approach","#approach"],["Programmes","#programmes"],["Experience","#portal"],["Contact","#contact"]];
-  return <main className="dariva-review">
+  return <div className="dariva-review">
     <div className="preview-ribbon"><span className="preview-pulse"/> PRIVATE DESIGN CONCEPT <span className="ribbon-divider"/> NOT LIVE · NOT APPROVED FOR PRODUCTION <a href="#review-note">Review notes <ArrowUpRight size={12}/></a></div>
     <header className="site-nav">
       <a href="#top" className="brand-lockup" aria-label="Dariva home"><span className="brand-symbol"><Waves size={23}/></span><span><strong>dariva<span>.</span></strong><small>Purpose · People · Planet</small></span></a>
@@ -83,7 +83,7 @@ export default function ReviewExperience() {
     <section className="trust-strip"><span>MADE FOR PEOPLE</span><i/><span>ROOTED IN COMMUNITY</span><i/><span>DESIGNED FOR REAL LIFE</span><i/><span>BASED IN NAMIBIA</span></section>
     <section className="intro section-pad" id="approach">
       <motion.div className="section-index" variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}}><span>01 / THE DARIVA APPROACH</span><span className="index-line"/></motion.div>
-      <div className="intro-grid"><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}}><p className="eyebrow"><span className="eyebrow-dot"/> A DIFFERENT KIND OF GROWTH</p><h2>Small shifts.<br/><em>Lasting</em> change.</h2></motion.div><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true,delay:.12}}><p className="intro-copy">Wellbeing is more than a moment of support. It is a set of skills we can learn, practise and carry into every part of life.</p><p className="muted-copy">Dariva.co makes mental wellness practical through education, coaching, community counselling and leadership development — helping people build healthier relationships with themselves and each other.</p><a className="text-link" href="#portal">Discover the experience <ArrowUpRight size={15}/></a></motion.div></div>
+      <div className="intro-grid"><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}}><p className="eyebrow"><span className="eyebrow-dot"/> A DIFFERENT KIND OF GROWTH</p><h2>Small shifts.<br/><em>Lasting</em> change.</h2></motion.div><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}} transition={{delay:.12}}><p className="intro-copy">Wellbeing is more than a moment of support. It is a set of skills we can learn, practise and carry into every part of life.</p><p className="muted-copy">Dariva.co makes mental wellness practical through education, coaching, community counselling and leadership development — helping people build healthier relationships with themselves and each other.</p><a className="text-link" href="#portal">Discover the experience <ArrowUpRight size={15}/></a></motion.div></div>
       <div className="journey-grid">{stats.map((s,i)=><motion.div key={s.n} className="journey-step" variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}} transition={{delay:i*.08}}><span>{s.n}</span><strong>{s.label}</strong><div className="journey-track"><i style={{width:(i+1)*25+"%"}}/></div></motion.div>)}</div>
     </section>
     <section className="programmes-section section-pad" id="programmes">
