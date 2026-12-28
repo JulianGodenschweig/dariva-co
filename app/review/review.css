@@ -42,6 +42,8 @@
 .dr-button-outline:hover { background: #f0f2ff; }
 .dr-button-full { width: 100%; }
 .dr-header-cta { min-height: 43px; padding: 0 17px; border-radius: 6px; }
+.dr-donate-header { min-height: 40px; padding: 0 14px; border: 1px solid #d7e4f1; border-radius: 6px; color: var(--dr-blue); background: #f4f9ff; font-size: 10px; font-weight: 800; }
+.dr-donate-header:hover { border-color: var(--dr-azure); background: #eaf5ff; }
 .dr-mobile-toggle, .dr-mobile-menu { display: none; }
 
 .dr-hero { min-height: 620px; padding: 72px clamp(24px, 8vw, 118px) 78px; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 6%; position: relative; background: linear-gradient(115deg, #f8fbff 0%, #f4f9fe 56%, #eaf5ff 100%); }
@@ -326,8 +328,8 @@
   .dr-logo-wrap { width: 200px; height: 64px; }
   .dr-mobile-toggle { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #dce7f0; border-radius: 7px; color: var(--dr-blue); background: #fff; }
   .dr-mobile-menu { display: grid; position: absolute; top: 106px; left: 0; right: 0; z-index: 49; padding: 12px 24px 20px; overflow: hidden; border-bottom: 1px solid #dce7f0; background: #fff; box-shadow: 0 15px 25px #18375213; }
-  .dr-mobile-menu a { min-height: 46px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #edf2f6; color: #3d5368; font-size: 12px; font-weight: 700; }
-  .dr-mobile-menu a svg { color: var(--dr-blue); }
+  .dr-mobile-menu a, .dr-mobile-menu button { min-height: 46px; display: flex; align-items: center; justify-content: space-between; border: 0; border-bottom: 1px solid #edf2f6; color: #3d5368; background: transparent; font-size: 12px; font-weight: 700; text-align: left; }
+  .dr-mobile-menu a svg, .dr-mobile-menu button svg { color: var(--dr-blue); }
   .dr-hero { grid-template-columns: 1fr 1fr; gap: 4%; padding-top: 55px; padding-bottom: 58px; }
   .dr-hero h1 { font-size: clamp(42px, 6.3vw, 60px); }
   .dr-hero-photo { height: 390px; }
