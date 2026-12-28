@@ -15,7 +15,7 @@ export default function ApplyPage(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState(""),[programmeError,setProgrammeError]=useState("");
  const [success,setSuccess]=useState(false);
- useEffect(()=>{let active=true;dbRequest<Programme[]>("programmes?select=id,title,fee_nad,admin_fee_nad,summary&is_published=eq.true",null).then(rows=>{if(!active)return;setProgrammes(rows);if(rows[0])setProgrammeId(rows[0].id);else setProgrammeError("There are no programmes open for applications right now.")}).catch(err=>{if(active){setProgrammes([]);setProgrammeError(err instanceof Error?err.message:"Programme information is temporarily unavailable.")}});return()=>{active=false}},[]);
+ useEffect(()=>{let active=true;dbRequest<Programme[]>("programmes?select=id,title,fee_nad,admin_fee_nad,summary&is_published=eq.true",null).then(rows=>{if(!active)return;setProgrammes(rows);if(rows[0])setProgrammeId(rows[0].id);else setProgrammeError("There are no programmes open for applications right now.")}).catch(err=>{if(active){setProgrammes([]);setProgrammeError("We could not load available programmes. Please try again later or contact Dariva.")}});return()=>{active=false}},[]);
  async function submit(e:FormEvent){
   e.preventDefault();setBusy(true);setError("");
   try{
