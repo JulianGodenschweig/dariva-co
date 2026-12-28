@@ -122,7 +122,7 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-mist/10 pt-8 text-xs text-cream/40 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {org.name}. Building emotionally
+            © 2027 {org.name}. Building emotionally
             resilient communities across Namibia and Africa.
           </p>
           <p>{org.slogan}</p>
