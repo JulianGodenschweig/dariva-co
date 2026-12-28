@@ -5,7 +5,7 @@ import { resolve, sep } from "node:path";
 import { chromium, webkit } from "playwright";
 
 const root = resolve("out");
-const screenshots = resolve("artifacts/screenshots");
+const screenshots = resolve("artifacts/screenshots", process.env.SCREENSHOT_SET || "default");
 await mkdir(screenshots, { recursive: true });
 const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\/+$/, "");
 let previewReady = false;
