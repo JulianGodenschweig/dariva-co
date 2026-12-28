@@ -16,7 +16,7 @@ export default function OpportunitiesPage(){
  const regions=useMemo(()=>Array.from(new Set(items.map(x=>x.region).filter((x):x is string=>Boolean(x)))).sort(),[items]);
  const filtered=useMemo(()=>items.filter(x=>(type==="all"||x.opportunity_type===type)&&(region==="all"||x.region===region)&&[x.title,x.summary,x.description,x.location,x.region,...x.skills].filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())),[items,type,region,search]);
  const organisation=(item:Opportunity)=>Array.isArray(item.partner_organisations)?item.partner_organisations[0]?.name:item.partner_organisations?.name;
- async function apply(e:FormEvent){e.preventDefault();if(!session){setNotice("Sign in or create a learner account before applying.");return}if(!selected)return;setSubmitting(true);setError("");setNotice("");try{
+ async function apply(e:FormEvent){e.preventDefault();const session=await validSession();if(!session){setNotice("Sign in or create a learner account before applying.");return}if(!selected)return;setSubmitting(true);setError("");setNotice("");try{
   await dbRequest("opportunity_applications",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({opportunity_id:selected.id,applicant_id:session.user.id,cover_message:message.trim()||null,status:"submitted"})});
   setNotice("Your application has been submitted to the opportunity provider.");setSelected(null);setMessage("");
  }catch(e){setError(e instanceof Error?e.message:"Your application could not be submitted. You may already have applied.")}finally{setSubmitting(false)}}
