@@ -43,6 +43,13 @@ Deno.serve(async req=>{
    const r=await db.from("payments").select("learner_id,amount_nad,payment_reference,status").eq("id",id).maybeSingle();data=r.data;
    if(data){const person=await db.from("profiles").select("full_name,email,phone,town").eq("id",data.learner_id).maybeSingle();rows.push(["Payment "+data.status,item.created_at,person.data?.full_name||"Learner",person.data?.email||"",person.data?.phone||"",String(data.amount_nad)+" NAD · "+(data.payment_reference||""),data.status]);}
   }
+  }else if(item.event_type.startsWith("enrolment.")&&id){
+   const r=await db.from("enrolments").select("learner_id,cohort_id,status").eq("id",id).maybeSingle();data=r.data;
+   if(data){const [person,cohort]=await Promise.all([db.from("profiles").select("full_name,email,phone,town").eq("id",data.learner_id).maybeSingle(),db.from("cohorts").select("name").eq("id",data.cohort_id).maybeSingle()]);rows.push(["Enrolment "+data.status,item.created_at,person.data?.full_name||"Learner",person.data?.email||"",person.data?.phone||"",cohort.data?.name||"",data.status]);}
+  }else if(item.event_type==="assessment.submitted"&&id){
+   const r=await db.from("assessment_attempts").select("learner_id,assessment_id,auto_score,grading_status").eq("id",id).maybeSingle();data=r.data;
+   if(data){const [person,test]=await Promise.all([db.from("profiles").select("full_name,email,phone,town").eq("id",data.learner_id).maybeSingle(),db.from("assessments").select("title").eq("id",data.assessment_id).maybeSingle()]);rows.push(["Assessment submitted",item.created_at,person.data?.full_name||"Learner",person.data?.email||"",person.data?.phone||"",test.data?.title||"Assessment",data.grading_status+" · auto score "+(data.auto_score??"pending")]);}
+  }
   if(!data)rows.push([item.event_type,item.created_at,"","","","","record unavailable"]);
  }
  const csv=rows.map(row=>row.map(cell).join(",")).join("\r\n");
