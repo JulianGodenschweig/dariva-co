@@ -275,7 +275,7 @@ export default function ReviewExperience() {
         <div className="dr-platform-heading"><div><span className="dr-kicker">THE DIGITAL LEARNING & COACHING HUB</span><h2>More than a website.<br/><em>A connected platform.</em></h2></div><p>A digital home for learning, coach support and accountable programme delivery—designed around the three-month Dariva model.</p></div>
         <PortalPreview/>
         <div className="dr-platform-capabilities"><div><BookOpen size={20}/><b>Learning management</b><span>Modules, resources, assessments and certificates.</span></div><div><Users size={20}/><b>Cohort operations</b><span>Applications, enrolments, attendance and coaching support.</span></div><div><ChartNoAxesCombined size={20}/><b>Impact reporting</b><span>Reach, capability, application and longer-term outcomes.</span></div><div><ShieldCheck size={20}/><b>Responsible access</b><span>Role-based permissions, privacy and referral boundaries.</span></div></div>
-        <p className="dr-platform-note">Platform interface preview only. Authentication, learner records, file storage, payments and live reporting require approved backend services and Dariva's production credentials. No real participant data is used here.</p>
+        <a className="dr-button dr-button-primary" href="/portal">Open the live learner portal <ArrowRight size={16}/></a><p className="dr-platform-note">Platform interface preview only. Authentication, learner records, file storage, payments and live reporting require approved backend services and Dariva's production credentials. No real participant data is used here.</p>
       </section>
 
       <section className="dr-partner" id="partner">
