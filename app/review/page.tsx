@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./review.css";
 import ReviewExperience from "./ReviewExperience";
 
 export const metadata: Metadata = {
