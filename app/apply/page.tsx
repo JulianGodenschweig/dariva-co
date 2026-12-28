@@ -1,4 +1,5 @@
 "use client";
+import "../review/review.css";
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, LockKeyhole } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
