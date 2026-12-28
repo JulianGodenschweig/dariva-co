@@ -65,3 +65,17 @@ The learner portal is an initial connected release, not the finished LMS. Lesson
 - Add CAPTCHA/rate limiting to public application submission before broad public launch.
 - Upload only approved course content; confirm the June 2026 LMS blueprint and source assessment files before creating graded tests.
 - Obtain Dariva's approval before switching production traffic or accepting real applications/payments.
+
+## Additional security and role hardening
+
+Additional tracked migrations applied to the active Supabase project:
+
+- `dariva_public_policy_function_fix` — prevents anonymous programme and module reads from invoking authenticated-only helper functions.
+- `dariva_applicant_status_read_access` — lets authenticated applicants see only their own application status.
+- `dariva_coach_scope_read_access` — gives a coach access only to assigned cohort records, learner profiles, progress and assessment responses.
+- `dariva_super_admin_inherits_admin_access` — ensures the verified owner has the full administrator data scope.
+- `dariva_restrict_role_grants_to_super_admin` — locks role assignment to the super administrator.
+- `dariva_profiles_and_submission_policy_hardening` — makes account email immutable from the profile form and binds receipt uploads and assessment answers to the authenticated learner.
+- `dariva_assessment_submission_and_marking_controls` — prevents learners from altering marks and grading metadata.
+- `dariva_assessment_grading_service_bypass` — allows the trusted grading function to store calculated marks.
+
