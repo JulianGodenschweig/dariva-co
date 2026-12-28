@@ -137,7 +137,7 @@ function PortalPreview() {
           </div>
         </div>
         <p className="dr-portal-disclaimer">This is an interface preview, not a connected LMS. No learner records, payments or personal information are shown or stored here.</p>
-      </main>
+      </div>
     </div>
   </div>;
 }
