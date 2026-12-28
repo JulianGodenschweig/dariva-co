@@ -7,8 +7,8 @@ import {
  Plus, Search, Send, Settings, ShieldCheck, Upload, Users, Wallet, X
 } from "lucide-react";
 import {
- dbRequest, downloadStorageFile, invokeEdgeFunction, readSession, requestPasswordReset, signIn,
- signOut, signUp, uploadStorageFile, validSession, type DarivaSession
+ dbRequest, downloadStorageFile, invokeEdgeFunction, readSession, recoverSessionFromUrl, requestPasswordReset, signIn,
+ signOut, signUp, updatePassword, uploadStorageFile, validSession, type DarivaSession
 } from "@/lib/supabase-browser";
 
 type RoleRow={user_id:string;role:string};
@@ -55,7 +55,7 @@ export default function PortalApp(){
  const [drawer,setDrawer]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
- const [authMode,setAuthMode]=useState<"login"|"signup"|"reset">("login");
+ const [authMode,setAuthMode]=useState<"login"|"signup"|"reset">("login");\n const [passwordResetMode,setPasswordResetMode]=useState(false);\n const [newPassword,setNewPassword]=useState("");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[fullName,setFullName]=useState(""),[resetEmail,setResetEmail]=useState("");
  const [search,setSearch]=useState("");
 
@@ -147,7 +147,7 @@ export default function PortalApp(){
    setAssessments(testRows);
   }
  }
- useEffect(()=>{let mounted=true;validSession().then(async current=>{if(!mounted)return;if(current){setSession(current);try{await loadWorkspace(current)}catch(e){setError(e instanceof Error?e.message:"Could not load your workspace.")}}setLoading(false)}).catch(()=>{if(mounted)setLoading(false)});return()=>{mounted=false}},[]);
+ useEffect(()=>{let mounted=true;(async()=>{try{const recovered=await recoverSessionFromUrl();if(!mounted)return;if(recovered){setSession(recovered);setPasswordResetMode(true);setAuthMode("reset");setLoading(false);return;}const current=await validSession();if(!mounted)return;if(current){setSession(current);await loadWorkspace(current)}setLoading(false)}catch(e){if(mounted){setError(e instanceof Error?e.message:"Could not restore your session.");setLoading(false)}}})();return()=>{mounted=false}},[]);
 
  async function authSubmit(e:FormEvent){
   e.preventDefault();setBusy(true);setError("");setNotice("");
@@ -334,6 +334,8 @@ export default function PortalApp(){
  const roleText=isSuper?"Super administrator":isAdmin?"Administrator":isCoach?"Coach":isPartner?"Partner":"Learner";
 
  if(loading)return <main className="dp-loading"><div className="dp-spinner"/><span>Opening the Dariva workspace…</span></main>;
+
+ if(passwordResetMode&&session)return <main className="dp-auth-page"><header className="dp-auth-head"><a href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/></a></header><section className="dp-auth-layout"><div className="dp-auth-story"><div className="dp-auth-water"/><span className="dp-kicker">ACCOUNT SECURITY</span><h1>Secure your <em>Dariva account.</em></h1><p>Choose a new password to complete your recovery.</p></div><div className="dp-auth-card"><div className="dp-auth-brand"><img src="/dariva-logo.svg" alt="Dariva.co"/><span>PURPOSE · PEOPLE · PLANET</span></div><span className="dp-kicker">PASSWORD RESET</span><h2>Choose a new password.</h2>{error&&<div className="dp-alert error">{error}</div>}<form className="dp-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError("");try{await updatePassword(newPassword);setPasswordResetMode(false);setNotice("Password updated. You are now signed in.");await loadWorkspace(session)}catch(err){setError(err instanceof Error?err.message:"Password could not be updated.")}finally{setBusy(false)}}}><label>New password<input required type="password" minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label><button className="dp-primary" disabled={busy}>Update password</button></form></div></section><footer className="dp-auth-footer">© 2027 Dariva Community Counselling · Namibia</footer></main>;
 
  if(!session)return <main className="dp-auth-page">
   <header className="dp-auth-head"><a href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/></a><a href="/">Back to website <ArrowRight size={15}/></a></header>
