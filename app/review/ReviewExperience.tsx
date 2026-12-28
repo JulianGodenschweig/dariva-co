@@ -6,7 +6,7 @@ import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, HeartHandshake, Menu,
   BookOpen, Users, ShieldCheck, ChartNoAxesCombined, CalendarDays,
   GraduationCap, Building2, HandHeart, Mail, Phone, MapPin, X,
-  ClipboardCheck, LockKeyhole, Play, ExternalLink
+  LockKeyhole
 } from "lucide-react";
 
 const APPLY_URL = "https://forms.gle/NVgkX1C4qKBavEaD6";
@@ -147,7 +147,7 @@ export default function ReviewExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(0);
-  const [portalOpen, setPortalOpen] = useState(false);
+
   const reduceMotion = useReducedMotion();
   const navItems = [
     ["About Dariva.co", "#about"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
@@ -171,7 +171,7 @@ export default function ReviewExperience() {
     </header>
     <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a></motion.nav>}</AnimatePresence>
 
-    <main>
+    <main id="main">
       <section className="dr-hero">
         <div className="dr-hero-copy">
           <span className="dr-eyebrow"><i/> MENTAL WELLNESS · NAMIBIA · AFRICA</span>
