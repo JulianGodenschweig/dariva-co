@@ -16,25 +16,24 @@ The new project is separate from the earlier Supabase account. It starts with an
 5. `dariva_lms_function_and_content_hardening` — restricts role helper execution and course lesson visibility.
 6. `dariva_public_policy_function_fix` — keeps public programme/module reads independent of authenticated-only helper functions.
 
-All 16 public tables have Row Level Security enabled. Do not run the older files in `supabase/sql/01_profiles.sql` through `04_course_settings.sql` against this project: they describe an earlier student/lecturer schema and are not the active schema.
+
+6. `dariva_queue_all_platform_activity` — queues application, partner, opportunity, payment and opportunity-application events for the administrator digest.
+7. `dariva_assessment_submission_and_marking_controls` — adds automatic/manual assessment grading status and protects learner grading fields.
+8. `dariva_assessment_grading_service_bypass` — allows the trusted grading service to update protected grading results.
+9. `dariva_super_admin_inherits_admin_access` — gives the verified owner all admin capabilities.
+10. `dariva_restrict_role_grants_to_super_admin` — prevents ordinary administrators from modifying protected role assignments.
+11. `dariva_profiles_and_submission_policy_hardening` — protects auth email fields, payment proof ownership and assessment answer ownership.
+\nAll 16 public tables have Row Level Security enabled. Do not run the older files in `supabase/sql/01_profiles.sql` through `04_course_settings.sql` against this project: they describe an earlier student/lecturer schema and are not the active schema.
 
 ## First administrator bootstrap
 
-1. The intended administrator creates an account at `/portal` using their own email address.
-2. In Supabase Dashboard → SQL Editor, run the following query after replacing the placeholder with that exact verified email:
+1. Sheena registers at `/portal` using the official address `dariva.co001@gmail.com`.
+2. Sheena completes the email verification link sent by Supabase Auth. The database trigger recognises the verified owner address and assigns the protected `super_admin` role automatically.
+3. Sign out and sign in again. The role is read from `public.user_roles`, never from editable user metadata.
+4. Only this `super_admin` can invite or promote additional administrators through the Team & Access area. Ordinary administrators cannot grant themselves or others administrator roles.
+5. Invitees must register with the exact invited email address. Existing accounts have their role assigned by the server-side invitation function.
 
-```sql
-insert into public.user_roles (user_id, role)
-select id, 'admin'::public.app_role
-from auth.users
-where lower(email) = lower('YOUR_ADMIN_EMAIL')
-on conflict (user_id, role) do nothing;
-```
-
-3. Sign out and sign back in at `/portal`. The administrator role is read from the protected `user_roles` table. Never assign roles from editable user metadata or from the public browser.
-4. Add coach roles only after confirming each coach's account, then create their `cohort_coaches` assignment.
-
-If the query inserts zero rows, that email has not registered in this new project yet. Do not create a role for an unknown user ID.
+Do not manually create a role for an unknown user ID. Do not share passwords, verification codes, service-role keys or database connection strings.
 
 ## Frontend configuration
 
@@ -59,7 +58,7 @@ The learner portal is an initial connected release, not the finished LMS. Lesson
 
 ## Production checklist
 
-- Configure the allowed Auth redirect URLs for the production Dariva domain and Netlify preview domain.
+- Configure the allowed Auth redirect URLs for the production Dariva domain and Netlify preview domain.\n- Configure the Resend API key, verified sending address and administrator recipient as Supabase Edge Function secrets before email digests and team invitation emails can be delivered.
 - Verify email confirmation and password-reset flows.
 - Bootstrap and test the first admin account.
 - Test anon, learner, coach and admin access with separate accounts.
