@@ -335,7 +335,7 @@ export default function ReviewExperience() {
         <div><span className="dr-footer-label">GET INVOLVED</span><a href="#partner">Partner with us</a><a href="https://dariva.co/resources" target="_blank" rel="noreferrer">Resources</a><a href="/contact">Contact</a><button onClick={() => setDonateOpen(true)}>Support Dariva.co</button></div>
         <div><span className="dr-footer-label">CONTACT</span><a href={"mailto:" + EMAIL}>{EMAIL}</a><a href="tel:+264813404364">+264 81 340 4364</a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer">WhatsApp</a><span className="dr-address"><MapPin size={14}/> P.O. Box 21287, Windhoek, Namibia, Africa</span></div>
       </div>
-      <div className="dr-footer-bottom"><span>© 2027 Dariva Community Counselling. All rights reserved.</span><span>Purpose, People, Planet</span><a href="https://dariva.co/photography-credits" target="_blank" rel="noreferrer">Photography credits</a></div>
+      <div className="dr-footer-bottom"><span>© {new Date().getFullYear()} Dariva Community Counselling. All rights reserved.</span><span>Purpose, People, Planet</span><a href="https://dariva.co/photography-credits" target="_blank" rel="noreferrer">Photography credits</a></div>
       <p className="dr-crisis">Dariva.co provides education and coaching, not therapy or crisis care. If you or someone you know is in immediate danger or crisis, contact emergency services or a registered mental health professional.</p>
     </footer>
     <ReviewModal open={donateOpen} close={() => setDonateOpen(false)}/>
