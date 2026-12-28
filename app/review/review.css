@@ -48,3 +48,18 @@
 .apply-partner p:not(.eyebrow){font-size:12px;line-height:1.8;color:#a9c0c7}
 @media(max-width:680px){.dariva-logo{width:148px;height:48px}.brand-lockup .dariva-logo{width:145px;height:48px}.brand-hero-lockup{width:min(280px,78vw);margin-bottom:10px}.month-grid,.fee-grid,.apply-partner{grid-template-columns:1fr}.month-grid{gap:10px;margin-top:32px}.month-grid article{padding:22px}.month-grid h3{margin-top:18px}.impact-note{display:block}.impact-note span{display:block;margin-top:8px}.fee-card,.fee-admin{padding:23px}.apply-partner{gap:14px}.apply-partner>div{padding:22px}}
 @media(prefers-reduced-motion:reduce){.river-particle{display:none}.river-lines path,.orb-two{animation:none!important}}
+
+.audiences-section{background:#071923}
+.audience-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:42px}
+.audience-grid article{min-height:275px;position:relative;isolation:isolate;overflow:hidden;border:1px solid #2aa8f644;border-radius:16px;padding:25px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center}
+.audience-grid article:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#06131b30 0%,#06131be8 100%)}
+.audience-grid article:nth-child(1){background-image:url('/dariva-co/images/community-joy.jpg')}
+.audience-grid article:nth-child(2){background-image:url('/dariva-co/images/meeting-table.jpg')}
+.audience-grid article:nth-child(3){background-image:url('/dariva-co/images/training-room.jpg')}
+.audience-grid article>span{font-size:8px;letter-spacing:.14em;font-weight:800;color:#9ed8ff}
+.audience-grid h3{font:650 26px Manrope;margin:13px 0 4px}
+.audience-grid p{font-size:11px;color:#e0edf4}
+.audience-grid a{display:flex;align-items:center;gap:6px;color:#7fcaff;font-size:10px;font-weight:700;margin-top:14px}
+.footer-book-link{padding:0;background:none;border:0;text-align:left;color:#9ab4b0;font-size:10px}
+.footer-book-link:hover{color:#2aa8f6}
+@media(max-width:680px){.audience-grid{grid-template-columns:1fr}.audience-grid article{min-height:230px}}
