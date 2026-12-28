@@ -7,6 +7,16 @@ import { chromium, webkit } from "playwright";
 const root = resolve("out");
 const screenshots = resolve("artifacts/screenshots");
 await mkdir(screenshots, { recursive: true });
+const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\\/+$/, "");
+let previewReady = false;
+for (let attempt = 0; attempt < 30; attempt++) {
+  try {
+    const response = await fetch(`${baseURL}/`);
+    if (response.ok) { previewReady = true; break; }
+  } catch {}
+  await new Promise(resolve => setTimeout(resolve, 5000));
+}
+assert.ok(previewReady, `Dariva test target did not become available: ${baseURL}`);
 const routes = [
   "/", "/about/", "/assessment/", "/business/", "/community-counsellor/",
   "/apply/", "/book/", "/contact/", "/impact/", "/news/", "/opportunities/",
@@ -82,7 +92,7 @@ try {
         page.on("requestfailed", request => pageErrors.push(`${request.url()}: ${request.failure()?.errorText ?? "request failed"}`));
 
         for (const route of routes) {
-          const response = await page.goto(`http://127.0.0.1:4173/dariva-co${route}`, { waitUntil: "networkidle" });
+          const response = await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
           assert.equal(response?.status(), 200, `${engine.name} ${viewport.width}px ${route}: route did not load`);
           await page.locator("main").waitFor();
           const result = await page.evaluate(() => {
@@ -144,7 +154,7 @@ try {
           checks++;
         }
 
-        await page.goto("http://127.0.0.1:4173/dariva-co/portal/", { waitUntil: "networkidle" });
+        await page.goto(`${baseURL}/portal/`, { waitUntil: "networkidle" });
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-login.png`), fullPage: true });
         assert.equal(await page.locator(".dp-auth-head a").first().getAttribute("href"), "/", "Portal logo must return home");
         assert.equal(await page.locator(".dp-auth-head a").nth(1).getAttribute("href"), "/", "Portal website link must return home");
@@ -156,17 +166,17 @@ try {
         await page.getByLabel("Full name").waitFor();
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-signup.png`), fullPage: true });
 
-        await page.goto("http://127.0.0.1:4173/dariva-co/portal/#error=access_denied&error_code=otp_expired&error_description=Email%20link%20expired", { waitUntil: "networkidle" });
+        await page.goto(`${baseURL}/portal/#error=access_denied&error_code=otp_expired&error_description=Email%20link%20expired`, { waitUntil: "networkidle" });
         await page.getByRole("alert").filter({ hasText: "This password reset link has expired." }).waitFor();
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-expired-link.png`), fullPage: true });
         checks += 6;
 
-        await page.goto("http://127.0.0.1:4173/dariva-co/contact/", { waitUntil: "networkidle" });
+        await page.goto(`${baseURL}/contact/`, { waitUntil: "networkidle" });
         assert.equal(await page.locator(".dr-public-apply").getAttribute("href"), "/apply", "Public Apply button must use the single /apply route");
         checks++;
 
         if (viewport.width <= 390) {
-          await page.goto("http://127.0.0.1:4173/dariva-co/", { waitUntil: "networkidle" });
+          await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
           await page.getByRole("button", { name: "Open menu" }).click();
           await page.locator("#mobile-nav").waitFor({ state: "visible" });
           await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-mobile-menu.png`), fullPage: true });
