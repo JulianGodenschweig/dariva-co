@@ -148,11 +148,11 @@ export default function ReviewExperience() {
   const [faqOpen, setFaqOpen] = useState(0);
 
   const reduceMotion = useReducedMotion();
-  const navItems = [
+  const navItems: Array<[string, string]> = [
     ["Home / About", "#top"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
     ["Impact", "#impact"], ["Apply", "#apply"], ["Book a Coaching Session", "#book"], ["Partner with us", "#partner"]
   ];
-  const faq = [
+  const faq: Array<[string, string]> = [
     ["Is Dariva.co a therapy or crisis service?", "No. Dariva.co provides education and non-clinical mental wellness coaching. Coaches are trained to recognise the limits of their role and encourage referral to qualified professionals when needed."],
     ["How long is the programme?", "The Mental Wellness Coaching programme runs for three months: Mental Wellness & Personal Growth, Basic Counselling Skills, then Leadership & Integrity."],
     ["Can I study online?", "Dariva's cohorts run in person and fully online. Apply and the team can advise on the next cohort and available places."],
