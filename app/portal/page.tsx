@@ -118,7 +118,7 @@ export default function PortalApp(){
   if(programmeRows[0])setCohortForm(x=>({...x,programme_id:x.programme_id||programmeRows[0].id}));
   if(moduleRows[0])setLessonForm(x=>({...x,module_id:x.module_id||moduleRows[0].id}));
   if(roleNames.includes("admin")||roleNames.includes("super_admin")){
-   const [apps,people,allRoles,cohortRows,payRows,enrolRows,orgs,opps,posts,queue,events,tests,settings,contactRows]=await Promise.all([
+   const [apps,people,allRoles,cohortRows,payRows,enrolRows,coachRows,orgs,opps,posts,queue,events,tests,settings,contactRows]=await Promise.all([
     dbRequest<Application[]>("applications?select=id,full_name,email,phone,town,status,created_at,programme_id&order=created_at.desc&limit=500",current),
     dbRequest<Profile[]>("profiles?select=id,email,full_name,phone,town&order=created_at.desc&limit=1000",current),
     dbRequest<RoleRow[]>("user_roles?select=user_id,role",current),
