@@ -1,4 +1,4 @@
-name: Deploy private Dariva review concept
+name: Deploy Dariva stakeholder review concept
 
 on:
   push:
