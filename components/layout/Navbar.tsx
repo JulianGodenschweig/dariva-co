@@ -186,7 +186,7 @@ export default function Navbar() {
             className="mobile-nav-overlay fixed inset-0 z-40 bg-ink/95 backdrop-blur-2xl lg:hidden"
           >
             <div className="mobile-nav-content relative mx-auto flex w-full max-w-7xl flex-col justify-between gap-10 px-6 md:px-14">
-              <div aria-hidden="true" className="pointer-events-none absolute right-[-7rem] top-28 h-64 w-64 rounded-full bg-azure/10 blur-3xl" />
+              <div aria-hidden="true" className="pointer-events-none absolute right-0 top-28 h-64 w-64 rounded-full bg-azure/10 blur-3xl" />
               <div className="relative">
                 <p className="eyebrow mb-5 text-azure">Explore Dariva</p>
                 <motion.ul
