@@ -3,108 +3,281 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, CirclePlay,
-  Compass, GraduationCap, HeartHandshake, Menu, ShieldCheck,
-  Sparkles, Waves, X, CalendarDays, Clock3, LockKeyhole, LayoutDashboard,
-  BookOpen, UserRound, Globe2
+  ArrowRight, ArrowUpRight, Check, ChevronDown, HeartHandshake, Menu,
+  BookOpen, Users, ShieldCheck, ChartNoAxesCombined, CalendarDays,
+  GraduationCap, Building2, HandHeart, Mail, Phone, MapPin, X,
+  ClipboardCheck, LockKeyhole, Play, ExternalLink
 } from "lucide-react";
 
-const programmes = [
-  { id: "growth", number: "01", title: "Personal Growth", sub: "Start with yourself.", desc: "Discover your values, strengthen self-awareness and build the practical habits that support a healthier, more intentional life.", tags: ["Self-awareness", "Emotional intelligence", "Stress management"], tone: "aqua", icon: Compass },
-  { id: "counselling", number: "02", title: "Basic Counselling Skills", sub: "Learn to listen deeply.", desc: "Build foundational helping skills, active listening, empathy, ethical boundaries and referral awareness to support people responsibly.", tags: ["Active listening", "Empathy", "Ethical boundaries"], tone: "blue", icon: HeartHandshake },
-  { id: "leadership", number: "03", title: "Leadership & Integrity", sub: "Lead people forward.", desc: "Strengthen leadership, communication, accountability and integrity to support healthier teams and communities.", tags: ["Communication", "Accountability", "Integrity"], tone: "violet", icon: Sparkles },
+const APPLY_URL = "https://forms.gle/NVgkX1C4qKBavEaD6";
+const BOOK_URL = "https://dariva.co/book";
+const WHATSAPP_URL = "https://wa.me/264813404364";
+const EMAIL = "dariva.co001@gmail.com";
+
+const modules = [
+  {
+    number: "01", month: "Month one", title: "Mental Wellness & Personal Growth",
+    intro: "Develop the person.",
+    body: "Build self-awareness, understand your values and emotions, and develop practical habits for wellbeing.",
+    topics: ["Self-awareness", "Identity and values", "Emotional regulation", "Stress management", "Resilience", "Personal wellness planning"],
+    image: "/images/portrait-woman.jpg"
+  },
+  {
+    number: "02", month: "Month two", title: "Basic Counselling Skills",
+    intro: "Equip the coach.",
+    body: "Learn to listen with empathy, communicate responsibly, maintain boundaries and recognise when referral is needed.",
+    topics: ["Active listening", "Empathy and questioning", "Rapport-building", "Confidentiality", "Ethical boundaries", "Referral awareness"],
+    image: "/images/group-talk.jpg"
+  },
+  {
+    number: "03", month: "Month three", title: "Leadership & Integrity",
+    intro: "Develop the leader.",
+    body: "Strengthen leadership, integrity, communication, conflict resolution and accountability in your community or workplace.",
+    topics: ["Integrity", "Communication", "Conflict resolution", "Decision-making", "Accountability", "Community leadership"],
+    image: "/images/seminar.jpg"
+  }
 ];
 
-const reveal = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: .7, ease: [.16,1,.3,1] as const } } };
+const audience = [
+  { title: "Communities & individuals", desc: "Personal growth, basic counselling skills and the route to becoming a community coach.", image: "/images/community-joy.jpg", icon: Users },
+  { title: "Workplaces & government", desc: "Employee wellness, burnout prevention and emotionally intelligent leadership.", image: "/images/partnership.jpg", icon: Building2 },
+  { title: "Faith, schools & NGOs", desc: "Practical helping skills for the people communities already turn to first.", image: "/images/seminar.jpg", icon: HeartHandshake }
+];
 
-function RiverField() {
-  const calm = useReducedMotion();
-  return <div className="river-field" aria-hidden="true">
-    <div className="river-glow glow-a" /><div className="river-glow glow-b" />
-    {!calm && Array.from({length: 10}, (_, i) => <i key={i} className="river-particle" style={{left: ((i*37)%100)+"%", top: ((i*61)%100)+"%", animationDelay: (i%11)*-.83+"s", animationDuration: (10+(i%9)*1.8)+"s", opacity: .18+(i%5)*.09}} />)}
-    <svg className="river-lines" viewBox="0 0 1440 720" preserveAspectRatio="none"><path d="M-80 560 C 230 320 350 760 650 510 S 1050 260 1520 420" /><path d="M-80 610 C 240 370 390 790 680 555 S 1090 310 1520 465" /><path d="M-80 660 C 250 420 420 830 710 600 S 1120 360 1520 510" /></svg>
+const roles = {
+  learner: {
+    label: "Learner workspace", icon: GraduationCap,
+    heading: "A clear path through every module.",
+    description: "Learners will access course materials, guided activities, assessments, feedback and certificates in one place.",
+    items: ["Three-month learning path", "Lessons and downloadable resources", "Assignments and knowledge checks", "Progress and completion record"]
+  },
+  coach: {
+    label: "Coach workspace", icon: Users,
+    heading: "Support cohorts with structure.",
+    description: "Coaches will manage assigned cohorts, monitor participation and provide feedback within Dariva's defined non-clinical scope.",
+    items: ["Assigned cohort overview", "Attendance and participation", "Assessment feedback", "Safeguarding and referral guidance"]
+  },
+  admin: {
+    label: "Administration", icon: ShieldCheck,
+    heading: "One operational view of the programme.",
+    description: "Authorised administrators will oversee applications, enrolments, cohorts, payments and impact reporting.",
+    items: ["Application and enrolment pipeline", "Cohort and trainer management", "Fee status and receipts", "Monitoring, evaluation and learning reports"]
+  }
+};
+
+function ReviewModal({ open, close }: { open: boolean; close: () => void }) {
+  const [amount, setAmount] = useState("1500");
+  const [frequency, setFrequency] = useState("Once-off");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [purpose, setPurpose] = useState("Support a subsidised training place");
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const subject = encodeURIComponent("Dariva.co contribution enquiry");
+    const body = encodeURIComponent(
+      "Hello Dariva.co,\n\nI would like information about supporting your work.\n\nName: " + name +
+      "\nEmail: " + email + "\nContribution interest: N$" + amount +
+      "\nFrequency: " + frequency + "\nPurpose: " + purpose +
+      "\n\nPlease send verified contribution and payment details.\n"
+    );
+    window.location.href = "mailto:" + EMAIL + "?subject=" + subject + "&body=" + body;
+    close();
+  };
+  return <AnimatePresence>
+    {open && <motion.div className="dr-modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <motion.section className="dr-modal" role="dialog" aria-modal="true" aria-labelledby="donate-title" initial={{ opacity: 0, y: 18, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .22 }}>
+        <button className="dr-modal-close" onClick={close} aria-label="Close donation enquiry"><X size={19}/></button>
+        <span className="dr-kicker">SUPPORT DARIVA.CO</span>
+        <h2 id="donate-title">Help make a place possible.</h2>
+        <p className="dr-muted">Contributions can help widen access to mental wellness training, including subsidised places for people who qualify.</p>
+        <form onSubmit={submit} className="dr-form">
+          <label>Your name<input required value={name} onChange={e => setName(e.target.value)} placeholder="Full name"/></label>
+          <label>Email address<input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label>
+          <div className="dr-form-grid">
+            <label>Contribution interest (N$)<input required type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></label>
+            <label>Frequency<select value={frequency} onChange={e => setFrequency(e.target.value)}><option>Once-off</option><option>Monthly</option></select></label>
+          </div>
+          <label>What would you like to support?<select value={purpose} onChange={e => setPurpose(e.target.value)}><option>Support a subsidised training place</option><option>Community mental wellness activities</option><option>Workplace wellness programmes</option><option>General Dariva.co operations</option></select></label>
+          <button className="dr-button dr-button-primary dr-button-full" type="submit">Request verified payment details <ArrowRight size={17}/></button>
+        </form>
+        <p className="dr-small-note"><LockKeyhole size={13}/> This opens an email enquiry. No payment is taken on this preview and no contribution is recorded until Dariva confirms its payment channel.</p>
+      </motion.section>
+    </motion.div>}
+  </AnimatePresence>;
+}
+
+function PortalPreview() {
+  const [active, setActive] = useState<keyof typeof roles>("learner");
+  const current = roles[active];
+  const Icon = current.icon;
+  return <div className="dr-portal">
+    <div className="dr-portal-top">
+      <div className="dr-portal-brand"><span className="dr-portal-mark">D</span><span><b>Dariva</b><small>LEARNING & COACHING HUB</small></span></div>
+      <span className="dr-demo-pill"><i/> PLATFORM DESIGN PREVIEW</span>
+    </div>
+    <div className="dr-portal-body">
+      <aside className="dr-portal-sidebar">
+        <span className="dr-sidebar-label">WORKSPACES</span>
+        {(Object.keys(roles) as Array<keyof typeof roles>).map(key => {
+          const ItemIcon = roles[key].icon;
+          return <button key={key} className={active === key ? "dr-role-active" : ""} onClick={() => setActive(key)}><ItemIcon size={17}/><span>{roles[key].label}</span>{active === key && <ArrowUpRight size={14}/>}</button>;
+        })}
+        <div className="dr-sidebar-foot"><LockKeyhole size={15}/><span>Role-based access<br/>planned for launch</span></div>
+      </aside>
+      <main className="dr-portal-main">
+        <div className="dr-portal-welcome"><div><span className="dr-kicker">DARIVA DIGITAL PLATFORM</span><h3>{current.heading}</h3><p>{current.description}</p></div><div className="dr-portal-avatar">D</div></div>
+        <div className="dr-portal-cards">
+          <div><span>PROGRAMME</span><b>3-month pathway</b><small>Personal growth → counselling skills → leadership</small></div>
+          <div><span>DELIVERY</span><b>Online & in person</b><small>Cohort-based learning</small></div>
+          <div><span>SUPPORT</span><b>Coach-guided</b><small>Feedback and mentorship</small></div>
+        </div>
+        <div className="dr-portal-panel">
+          <div className="dr-portal-panel-head"><div><span className="dr-kicker">PLATFORM MODULES</span><h4>{current.label}</h4></div><span className="dr-preview-tag">Planned workflow</span></div>
+          <div className="dr-feature-list">
+            {current.items.map((item, index) => <div key={item}><span className="dr-feature-number">0{index + 1}</span><span>{item}</span><Check size={16}/></div>)}
+          </div>
+        </div>
+        <p className="dr-portal-disclaimer">This is an interface preview, not a connected LMS. No learner records, payments or personal information are shown or stored here.</p>
+      </main>
+    </div>
   </div>;
 }
 
-function Modal({kind, close}:{kind:string|null;close:()=>void}) {
-  const [sent,setSent]=useState(false);
-  const [name,setName]=useState("");
-  const [email,setEmail]=useState("");
-  const [date,setDate]=useState("");
-  const [slot,setSlot]=useState("10:00");
-  const title = kind==="book" ? "Book a conversation" : kind==="login" ? "Your learning space" : "Join a programme";
-  return <AnimatePresence>{kind && <motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onMouseDown={e=>{if(e.target===e.currentTarget)close()}}>
-    <motion.div className="modal-card" initial={{opacity:0,y:24,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:16,scale:.98}} transition={{duration:.28}} role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button className="modal-close" onClick={close} aria-label="Close"><X size={18}/></button>
-      {!sent ? <>
-        <span className="eyebrow"><span className="eyebrow-dot"/> DARIVA · STAKEHOLDER PREVIEW</span>
-        <h3 id="modal-title">{title}</h3>
-        <p className="modal-copy">{kind==="book" ? "Choose a preferred time for an introductory conversation. This preview does not create a real appointment." : kind==="login" ? "This is a visual demonstration of the student portal. Authentication is not connected." : "Tell us where to send programme information. No payment will be collected in this preview."}</p>
-        <form onSubmit={e=>{e.preventDefault();setSent(true)}}>
-          <label>Full name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>
-          <label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-          {kind!=="login" && <div className="form-row"><label>{kind==="book"?"Preferred date":"Programme"}{kind==="book"?<input required type="date" value={date} onChange={e=>setDate(e.target.value)}/>:<select defaultValue="Personal Growth"><option>Personal Growth</option><option>Basic Counselling</option><option>Leadership Development</option></select>}</label>{kind==="book"&&<label>Time<select value={slot} onChange={e=>setSlot(e.target.value)}><option>09:00</option><option>10:00</option><option>11:30</option><option>14:00</option></select></label>}</div>}
-          <button className="button button-primary form-submit" type="submit">{kind==="book"?"Request a time":kind==="login"?"Continue to demo":"Request information"} <ArrowRight size={16}/></button>
-        </form>
-        <p className="preview-note"><LockKeyhole size={13}/> Demo only · Details are not saved or transmitted.</p>
-      </> : <div className="success-state"><div className="success-icon"><Check size={25}/></div><h3 id="modal-title">Preview interaction complete</h3><p>This is a demonstration only. No real booking, account or payment has been created.</p><button className="button button-primary" onClick={close}>Back to Dariva <ArrowRight size={16}/></button></div>}
-    </motion.div>
-  </motion.div>}</AnimatePresence>;
-}
-
 export default function ReviewExperience() {
-  const [modal,setModal]=useState<string|null>(null);
-  const [mobileOpen,setMobileOpen]=useState(false);
-  const [faq,setFaq]=useState<number|null>(0);
-  const [dashboardTab,setDashboardTab]=useState("overview");
-  const stats=[{n:"01",label:"Discover"},{n:"02",label:"Learn"},{n:"03",label:"Practice"},{n:"04",label:"Grow"}];
-  const nav=[["About Dariva.co","#approach"],["Programmes","#programmes"],["Workplace","#workplace"],["Impact","#impact"],["Apply","#apply"],["Book a Coaching Session","#book-session"],["Partner with us","#partner"]];
-  return <div className="dariva-review">
-    <div className="preview-ribbon"><span className="preview-pulse"/> STAKEHOLDER REVIEW CONCEPT <span className="ribbon-divider"/> NOT LIVE · NOT APPROVED FOR PRODUCTION <a href="#review-note">Review notes <ArrowUpRight size={12}/></a></div>
-    <header className="site-nav">
-      <a href="#top" className="brand-lockup" aria-label="Dariva home"><img className="dariva-logo" src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/dariva-logo.svg"} alt="Dariva.co — Purpose, People, Planet"/></a>
-      <nav className="desktop-nav">{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}</nav>
-      <div className="nav-actions"><button className="nav-login" onClick={()=>setModal("login")}>Log in</button><button className="button button-primary nav-cta" onClick={()=>setModal("book")}>Book a session <ArrowUpRight size={15}/></button></div>
-      <button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle navigation">{mobileOpen?<X/>:<Menu/>}</button>
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [donateOpen, setDonateOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(0);
+  const [portalOpen, setPortalOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const navItems = [
+    ["About Dariva.co", "#about"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
+    ["Impact", "#impact"], ["Apply", "#apply"], ["Partner with us", "#partner"]
+  ];
+  const faq = [
+    ["Is Dariva.co a therapy or crisis service?", "No. Dariva.co provides education and non-clinical mental wellness coaching. Coaches are trained to recognise the limits of their role and encourage referral to qualified professionals when needed."],
+    ["How long is the programme?", "The Mental Wellness Coaching programme runs for three months: Mental Wellness & Personal Growth, Basic Counselling Skills, then Leadership & Integrity."],
+    ["Can I study online?", "Dariva's cohorts run in person and fully online. Apply and the team can advise on the next cohort and available places."],
+    ["Who qualifies for the subsidised rate?", "The subsidised rate is intended for pensioners, persons with disabilities and underprivileged households, subject to proof of limited funds."]
+  ];
+  const reveal = reduceMotion ? {} : { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .12 }, transition: { duration: .5 } };
+
+  return <div className="dariva-review" id="top">
+    <div className="dr-preview-strip"><span className="dr-preview-dot"/> PRIVATE DESIGN REVIEW <span className="dr-strip-divider"/> Dariva.co · Namibia & Africa <a href="#platform">Explore platform preview <ArrowUpRight size={12}/></a></div>
+    <header className="dr-header">
+      <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
+      <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
+      <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { setPortalOpen(true); document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
+      <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
-    {mobileOpen&&<div className="mobile-menu">{nav.map(([label,href])=><a key={href} href={href} onClick={()=>setMobileOpen(false)}>{label}</a>)}<button onClick={()=>{setMobileOpen(false);setModal("login")}}>Student login</button></div>}
-    <section className="hero" id="top">
-      <RiverField/>
-      <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
-      <div className="hero-content"><div className="brand-hero-lockup"><img src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/dariva-logo.svg"} alt="Dariva.co — Purpose, People, Planet"/></div>
-        <motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:.7}} className="hero-kicker"><span className="kicker-line"/> WELLNESS · LEARNING · LEADERSHIP <span className="kicker-line"/></motion.div>
-        <motion.h1 initial={{opacity:0,y:30}} animate={{opacity:1,y:0}} transition={{duration:.9,delay:.12,ease:[.16,1,.3,1]}}>Purpose.<br/><em>People.</em> <span>Planet.</span></motion.h1>
-        <motion.p className="hero-sub" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.25}}>We build emotionally healthier people, stronger households, resilient workplaces and self-sustaining communities across Namibia and Africa.</motion.p>
-        <motion.div className="hero-actions" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.7,delay:.4}}><a className="button button-primary" href="#programmes">Explore programmes <ArrowUpRight size={16}/></a><button className="button button-ghost" onClick={()=>setModal("book")}><CirclePlay size={16}/> Start a conversation</button></motion.div>
-        <motion.div className="hero-foot" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.9}}><span><span className="live-dot"/> A journey that moves with you</span><a href="#approach">SCROLL TO EXPLORE <ArrowDown size={13}/></a></motion.div>
+    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a></motion.nav>}</AnimatePresence>
+
+    <main>
+      <section className="dr-hero">
+        <div className="dr-hero-copy">
+          <span className="dr-eyebrow"><i/> MENTAL WELLNESS · NAMIBIA · AFRICA</span>
+          <h1>Healthier people.<br/><em>Stronger communities.</em></h1>
+          <p className="dr-hero-lede">Mental wellness starts with one person. Dariva.co equips individuals, workplaces and communities with practical skills to grow, support one another and recognise when professional help is needed.</p>
+          <div className="dr-hero-actions"><a className="dr-button dr-button-primary" href="#programmes">Explore the programme <ArrowRight size={17}/></a><button className="dr-button dr-button-light" onClick={() => setDonateOpen(true)}>Support the work <HeartHandshake size={17}/></button></div>
+          <div className="dr-hero-trust"><span><ShieldCheck size={16}/> Prevention-led</span><span><Users size={16}/> Community-rooted</span><span><ChartNoAxesCombined size={16}/> Measured learning</span></div>
+        </div>
+        <div className="dr-hero-visual">
+          <div className="dr-hero-photo"><img src="/images/community-children.jpg" alt="Children together in a community" fetchPriority="high"/><div className="dr-photo-caption"><span>THE DARIVA APPROACH</span><b>Wellness that flows from one person to many.</b></div></div>
+          <div className="dr-float-card dr-float-top"><span className="dr-float-icon"><HeartHandshake size={18}/></span><span><b>People first</b><small>Skills that strengthen everyday life</small></span></div>
+          <div className="dr-float-card dr-float-bottom"><span className="dr-float-number">03</span><span><b>One course</b><small>Three months · one clear progression</small></span></div>
+          <div className="dr-hero-orbit" aria-hidden="true"/>
+        </div>
+      </section>
+
+      <section className="dr-metrics" aria-label="Dariva pilot and goals">
+        <div><b>88%</b><span>improvement in a pilot graduate's assessment</span></div>
+        <div><b>10</b><span>participants in the national pilot</span></div>
+        <div><b>7</b><span>Namibian towns represented</span></div>
+        <div><b>10,000</b><span>five-year ambition for people reached</span></div>
+        <p>Early pilot evidence and organisational ambitions are shown separately; results are not presented as independently verified population outcomes.</p>
+      </section>
+
+      <section className="dr-section dr-about" id="about">
+        <motion.div className="dr-about-image" {...reveal}><img src="/images/coaching.jpg" alt="A coaching conversation"/><div className="dr-image-note"><span>WHY DARIVA</span><b>Prevention is more powerful than intervention.</b></div></motion.div>
+        <motion.div className="dr-about-copy" {...reveal}>
+          <span className="dr-kicker">ABOUT DARIVA.CO</span>
+          <h2>A river flows, connects <em>and nourishes.</em></h2>
+          <p className="dr-lead">That is the idea behind Dariva. Mental wellness should flow into households, workplaces and communities—not only be addressed when someone reaches crisis.</p>
+          <p>Dariva.co is a Namibia-based social enterprise developing front-line mental wellness coaching. We equip people with practical skills, support responsible community care and connect individuals to professional services when a situation is beyond a coach's scope.</p>
+          <div className="dr-mission-card"><span>OUR MISSION</span><b>Make mental wellness accessible, practical and sustainable through education, coaching, community support and leadership development.</b></div>
+          <a className="dr-text-link" href="#approach">See how the model works <ArrowRight size={16}/></a>
+        </motion.div>
+      </section>
+
+      <section className="dr-section dr-approach" id="approach">
+        <div className="dr-section-heading"><div><span className="dr-kicker">WHO WE SERVE</span><h2>Nine audiences.<br/><em>Three doors.</em></h2></div><p>Different settings. One shared goal: practical mental wellness skills that help people and the organisations around them thrive.</p></div>
+        <div className="dr-audience-grid">{audience.map((item, i) => { const Icon = item.icon; return <motion.a href="#programmes" className="dr-audience-card" key={item.title} {...reveal}><div className="dr-audience-image"><img src={item.image} alt=""/><span>0{i+1}</span></div><div className="dr-audience-content"><Icon size={21}/><h3>{item.title}</h3><p>{item.desc}</p><span className="dr-card-link">Explore programmes <ArrowUpRight size={15}/></span></div></motion.a>; })}</div>
+        <div className="dr-audience-tags"><span>Communities</span><span>Businesses</span><span>Government</span><span>Schools</span><span>Churches</span><span>NGOs</span><span>Youth</span><span>Graduates</span><span>Community leaders</span></div>
+      </section>
+
+      <section className="dr-programmes" id="programmes">
+        <div className="dr-section-heading dr-programme-heading"><div><span className="dr-kicker">THE MENTAL WELLNESS COACHING PROGRAMME</span><h2>One course.<br/><em>Three months.</em></h2></div><p>Participants follow the same progression: develop the person, equip the coach, develop the leader. Cohorts run in person and fully online.</p></div>
+        <div className="dr-module-list">{modules.map((module, i) => <motion.article className="dr-module" key={module.number} {...reveal}><div className="dr-module-image"><img src={module.image} alt={module.title}/><span>{module.number} / 03</span></div><div className="dr-module-content"><span className="dr-module-month">{module.month.toUpperCase()}</span><h3>{module.title}</h3><b className="dr-module-intro">{module.intro}</b><p>{module.body}</p><ul>{module.topics.map(topic => <li key={topic}><Check size={14}/>{topic}</li>)}</ul></div></motion.article>)}</div>
+        <div className="dr-programme-foot"><span><GraduationCap size={19}/> Train-the-Trainer model</span><span><Users size={19}/> 15 participants per trainer</span><span><BookOpen size={19}/> Peer review and mentorship throughout</span></div>
+      </section>
+
+      <section className="dr-cohort">
+        <div className="dr-cohort-copy"><span className="dr-kicker">COHORTS SO FAR</span><h2>Local roots.<br/><em>National reach.</em></h2><p>Dariva's pilot work is building the evidence and delivery experience for a model that can grow across Namibia.</p><div className="dr-timeline"><div><span>May 2026 · Lüderitz, //Kharas Region</span><b>Pilot cohort launched. First graduation conducted in July 2026.</b></div><div><span>July 2026 · National pilot</span><b>10 participants from 7 Namibian towns.</b></div></div><p className="dr-cohort-note">Cohorts run at 15 participants to a trainer in our Train-the-Trainer programme, so places are limited.</p><a className="dr-button dr-button-primary" href={APPLY_URL} target="_blank" rel="noreferrer">Apply for a place <ArrowRight size={16}/></a></div>
+        <div className="dr-cohort-image"><img src="/images/workshop.jpg" alt="Participants in a training workshop"/><div><span>LEARN · PRACTISE · GROW</span><b>Building local capacity for lasting change.</b></div></div>
+      </section>
+
+      <section className="dr-pricing" id="apply">
+        <div className="dr-pricing-intro"><span className="dr-kicker">WHAT IT COSTS</span><h2>One fee.<br/><em>Two ways to pay it.</em></h2><p>Transparent programme fees help participants plan and help partners understand what it takes to make training accessible.</p><div className="dr-admin-fee"><span>ADMINISTRATIVE FEE</span><b>N$190</b><small>Non-refundable, separate from the training fee and paid once up front.</small></div></div>
+        <div className="dr-price-card"><span className="dr-price-label">FULL COURSE FEE</span><div className="dr-price">N$3,000</div><p>For the 3-month programme</p><div className="dr-price-rule"/><p className="dr-price-monthly">Or N$1,000 per month for three months</p><ul><li><Check size={16}/> 3-month Mental Wellness Coaching programme</li><li><Check size={16}/> Month 1 Personal Growth · Month 2 Basic Counselling · Month 3 Leadership</li><li><Check size={16}/> Peer review and mentorship throughout</li></ul><a className="dr-button dr-button-primary dr-button-full" href={APPLY_URL} target="_blank" rel="noreferrer">Apply for the programme <ArrowRight size={17}/></a><p className="dr-price-subsidy">A subsidised rate of N$1,500 (or N$500/month) is available for pensioners, persons with disabilities and underprivileged households on proof of limited funds.</p></div>
+      </section>
+
+      <section className="dr-workplace" id="workplace">
+        <div className="dr-workplace-photo"><img src="/images/partnership.jpg" alt="Professional partnership conversation"/></div>
+        <div className="dr-workplace-copy"><span className="dr-kicker">WORKPLACE & INSTITUTIONAL WELLNESS</span><h2>Healthier teams build <em>stronger organisations.</em></h2><p>Dariva works with businesses, government departments, schools, churches and NGOs to bring practical mental wellness, communication and leadership development into everyday organisational life.</p><div className="dr-workplace-points"><span><Check size={16}/> Employee wellbeing and burnout prevention</span><span><Check size={16}/> Emotionally intelligent leadership</span><span><Check size={16}/> Communication and conflict resolution</span><span><Check size={16}/> Tailored training and partnership delivery</span></div><a className="dr-text-link" href="mailto:dariva.co001@gmail.com?subject=Workplace%20wellness%20enquiry">Discuss a workplace programme <ArrowUpRight size={16}/></a></div>
+      </section>
+
+      <section className="dr-impact" id="impact">
+        <div className="dr-impact-head"><span className="dr-kicker">IMPACT & ACCOUNTABILITY</span><h2>Measured,<br/><em>not claimed.</em></h2><p>Dariva tracks who is reached, what participants learn, how skills are applied and whether community capacity grows over time.</p></div>
+        <div className="dr-impact-grid"><div className="dr-impact-feature"><b>88%</b><span>improvement recorded for one Lüderitz pilot graduate across self-awareness, personal development and Basic Counselling Skills assessments.</span><small>Dariva pilot assessment · July 2026</small></div><div className="dr-impact-detail"><span>01 · REACH</span><b>10 participants</b><p>National pilot spanning 7 Namibian towns.</p></div><div className="dr-impact-detail"><span>02 · DEMAND</span><b>3 organisations</b><p>Active institutional discussions reported in the 2026 business plan.</p></div><div className="dr-impact-detail"><span>03 · AMBITION</span><b>10,000 people</b><p>Five-year ambition for direct reach—not a result already achieved.</p></div></div>
+        <p className="dr-impact-note">Pilot figures are early organisational evidence and are presented with their context. Longer-term outcomes will require ongoing monitoring and evaluation.</p>
+      </section>
+
+      <section className="dr-platform" id="platform">
+        <div className="dr-platform-heading"><div><span className="dr-kicker">THE DIGITAL LEARNING & COACHING HUB</span><h2>More than a website.<br/><em>A connected platform.</em></h2></div><p>A digital home for learning, coach support and accountable programme delivery—designed around the three-month Dariva model.</p></div>
+        <PortalPreview/>
+        <div className="dr-platform-capabilities"><div><BookOpen size={20}/><b>Learning management</b><span>Modules, resources, assessments and certificates.</span></div><div><Users size={20}/><b>Cohort operations</b><span>Applications, enrolments, attendance and coaching support.</span></div><div><ChartNoAxesCombined size={20}/><b>Impact reporting</b><span>Reach, capability, application and longer-term outcomes.</span></div><div><ShieldCheck size={20}/><b>Responsible access</b><span>Role-based permissions, privacy and referral boundaries.</span></div></div>
+        <p className="dr-platform-note">Platform interface preview only. Authentication, learner records, file storage, payments and live reporting require approved backend services and Dariva's production credentials. No real participant data is used here.</p>
+      </section>
+
+      <section className="dr-partner" id="partner">
+        <div className="dr-partner-copy"><span className="dr-kicker">PARTNER WITH DARIVA</span><h2>Make mental wellness <em>accessible to more people.</em></h2><p>We welcome partnerships with government, NGOs, businesses, schools, churches, donors and international organisations.</p><a className="dr-button dr-button-primary" href="mailto:dariva.co001@gmail.com?subject=Dariva.co%20partnership%20enquiry">Start a partnership conversation <ArrowRight size={16}/></a></div>
+        <div className="dr-partner-uses"><span>WHERE PARTNERSHIP SUPPORT CAN GO</span><div><b>01</b><p>Subsidised training places for people who qualify.</p></div><div><b>02</b><p>Building a wellness coach network for households and businesses.</p></div><div><b>03</b><p>Developing community learning and support centres in towns where Dariva works.</p></div></div>
+      </section>
+
+      <section className="dr-donate">
+        <div><span className="dr-kicker">SUPPORT THE MOVEMENT</span><h2>Help a community<br/><em>grow stronger.</em></h2><p>Support can help make mental wellness training more accessible and strengthen the people who support others.</p></div>
+        <div className="dr-donate-action"><div className="dr-donate-icon"><HandHeart size={29}/></div><b>Back a subsidised place.</b><span>Ask Dariva how to support a participant who would otherwise struggle to access training.</span><button className="dr-button dr-button-blue" onClick={() => setDonateOpen(true)}>Enquire about donating <ArrowRight size={17}/></button><small>Online payment checkout is not currently connected. Dariva will provide verified payment instructions directly.</small></div>
+      </section>
+
+      <section className="dr-faq">
+        <div><span className="dr-kicker">GOOD TO KNOW</span><h2>Questions, <em>answered.</em></h2><p>Clear boundaries and transparent information are part of responsible community support.</p></div>
+        <div className="dr-faq-list">{faq.map(([q, a], i) => <div className="dr-faq-item" key={q}><button onClick={() => setFaqOpen(faqOpen === i ? -1 : i)} aria-expanded={faqOpen === i}><span>{q}</span><ChevronDown className={faqOpen === i ? "dr-chevron-open" : ""} size={19}/></button><AnimatePresence>{faqOpen === i && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>{a}</motion.p>}</AnimatePresence></div>)}</div>
+      </section>
+
+      <section className="dr-final-cta" id="book">
+        <div><span className="dr-kicker">IT ALL STARTS WITH ONE PERSON.</span><h2>Ready to take<br/><em>the next step?</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out by applying.</p><div className="dr-final-actions"><a className="dr-button dr-button-primary" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowRight size={16}/></a><a className="dr-button dr-button-outline" href={BOOK_URL} target="_blank" rel="noreferrer">Book a coaching session <CalendarDays size={16}/></a></div><p className="dr-session-note">Want to have a Mental Wellness Session with one of our Coaches? Book a session by following the link.</p></div>
+        <div className="dr-final-image"><img src="/images/hands-together.jpg" alt="Hands joined together in a circle"/><div><span>PURPOSE · PEOPLE · PLANET</span><b>Learn. Grow. Lead.</b></div></div>
+      </section>
+    </main>
+
+    <footer className="dr-footer">
+      <div className="dr-footer-main"><div className="dr-footer-brand"><img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/><p>Building emotionally resilient, self-sustaining communities throughout Namibia and Africa.</p><div className="dr-social-links"><a href={WHATSAPP_URL} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Phone size={17}/></a><a href={"mailto:" + EMAIL} aria-label="Email"><Mail size={17}/></a></div></div>
+        <div><span className="dr-footer-label">DARIVA.CO</span><a href="#about">About Dariva.co</a><a href="#programmes">Programmes</a><a href="#workplace">Workplace</a><a href="#impact">Impact</a><a href="#apply">Apply</a><a href={BOOK_URL} target="_blank" rel="noreferrer">Book a Coaching Session</a><a href="#partner">Partner with us</a></div>
+        <div><span className="dr-footer-label">GET INVOLVED</span><a href="#partner">Partner with us</a><a href="https://dariva.co/resources" target="_blank" rel="noreferrer">Resources</a><a href="https://dariva.co/contact" target="_blank" rel="noreferrer">Contact</a><button onClick={() => setDonateOpen(true)}>Support Dariva.co</button></div>
+        <div><span className="dr-footer-label">CONTACT</span><a href={"mailto:" + EMAIL}>{EMAIL}</a><a href="tel:+264813404364">+264 81 340 4364</a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer">WhatsApp</a><span className="dr-address"><MapPin size={14}/> P.O. Box 21287, Windhoek, Namibia, Africa</span></div>
       </div>
-      <div className="hero-side-note">LEARN <b>·</b> GROW <b>·</b> LEAD</div>
-    </section>
-    <section className="trust-strip"><span>MADE FOR PEOPLE</span><i/><span>ROOTED IN COMMUNITY</span><i/><span>DESIGNED FOR REAL LIFE</span><i/><span>BASED IN NAMIBIA</span></section>
-    <section className="intro section-pad" id="approach">
-      <motion.div className="section-index" variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}}><span>01 / THE DARIVA APPROACH</span><span className="index-line"/></motion.div>
-      <div className="intro-grid"><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}}><p className="eyebrow"><span className="eyebrow-dot"/> A DIFFERENT KIND OF GROWTH</p><h2>Small shifts.<br/><em>Lasting</em> change.</h2></motion.div><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}} transition={{delay:.12}}><p className="intro-copy">Because when people become emotionally healthier, households, businesses and communities become stronger.</p><p className="muted-copy">Dariva.co delivers a three-month Mental Wellness Coaching programme that develops personal growth, basic counselling skills and leadership grounded in integrity.</p><a className="text-link" href="#programmes">Explore the programmes <ArrowUpRight size={15}/></a></motion.div></div>
-      <div className="journey-grid">{stats.map((s,i)=><motion.div key={s.n} className="journey-step" variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}} transition={{delay:i*.08}}><span>{s.n}</span><strong>{s.label}</strong><div className="journey-track"><i style={{width:(i+1)*25+"%"}}/></div></motion.div>)}</div>
-    </section>
-    <section className="programmes-section section-pad" id="programmes">
-      <div className="section-head"><div><p className="eyebrow"><span className="eyebrow-dot"/> LEARN AT YOUR OWN PACE</p><h2>Room to <em>grow.</em></h2></div><p className="section-description">A practical three-month programme for communities, workplaces, government, faith groups, schools and NGOs.</p></div>
-      <div className="programme-grid">{programmes.map((p,i)=>{const Icon=p.icon;return <motion.article key={p.id} className={"programme-card "+p.tone} variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}} transition={{delay:i*.1}} whileHover={{y:-8,transition:{duration:.25}}}><div className="card-top"><span>{p.number} / PATHWAY</span><span className="card-icon"><Icon size={20}/></span></div><div className="card-copy"><p>{p.sub}</p><h3>{p.title}</h3><span>{p.desc}</span></div><div className="tag-list">{p.tags.map(t=><span key={t}>{t}</span>)}</div><button className="card-link" onClick={()=>setModal("join")}>Explore pathway <ArrowUpRight size={16}/></button><div className="card-watermark">{p.number}</div></motion.article>})}</div>
-    </section>
-    <section className="programme-timeline section-pad" id="programme-journey"><div className="section-head"><div><p className="eyebrow"><span className="eyebrow-dot"/> ONE COURSE · THREE MONTHS</p><h2>A clear path.<br/><em>Real practice.</em></h2></div><p className="section-description">A structured journey from personal development to practical counselling skills and leadership.</p></div><div className="month-grid"><article><span>01 / MONTH ONE</span><h3>Personal Growth</h3><p>Build self-awareness, emotional intelligence and practical tools for personal wellbeing.</p></article><article><span>02 / MONTH TWO</span><h3>Basic Counselling Skills</h3><p>Develop foundational listening, empathy, ethical helping and referral awareness.</p></article><article><span>03 / MONTH THREE</span><h3>Leadership &amp; Integrity</h3><p>Apply learning through responsible leadership, peer review and mentorship.</p></article></div></section><section className="portal-section section-pad" id="portal">
-      <div className="portal-intro"><div><p className="eyebrow"><span className="eyebrow-dot"/> THE FUTURE DIGITAL LEARNING SPACE</p><h2>Learning with<br/><em>purpose.</em></h2><p className="muted-copy">A proposed student space for course materials, assessments, progress tracking, coaching sessions and certificates. This front-end preview uses sample content only.</p><button className="button button-primary" onClick={()=>setModal("login")}>Preview the student portal <ArrowUpRight size={16}/></button></div><div className="portal-stamp"><div className="stamp-ring">PURPOSE · PEOPLE · PLANET · </div><Waves size={38}/><span>YOUR NEXT<br/>CHAPTER</span></div></div>
-      <motion.div className="dashboard-shell" initial={{opacity:0,y:35}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.8}}>
-        <div className="dashboard-bar"><div className="dash-brand"><span className="brand-symbol small"><Waves size={15}/></span><b>dariva<span>.</span></b></div><span className="dash-demo-label">STUDENT SPACE · DEMO</span><div className="dash-avatar">J</div></div>
-        <div className="dashboard-body"><aside className="dash-sidebar"><span className="dash-side-label">WORKSPACE</span>{[{id:"overview",icon:LayoutDashboard,label:"Overview"},{id:"courses",icon:BookOpen,label:"My learning"},{id:"bookings",icon:CalendarDays,label:"Bookings"},{id:"profile",icon:UserRound,label:"My profile"}].map(item=>{const Icon=item.icon;return <button key={item.id} className={dashboardTab===item.id?"active":""} onClick={()=>setDashboardTab(item.id)}><Icon size={15}/>{item.label}</button>})}<div className="dash-help"><ShieldCheck size={17}/><b>You're in control.</b><span>Your learning journey, in one place.</span></div></aside>
-          <div className="dash-main"><div className="dash-welcome"><div><span className="eyebrow">MONDAY · YOUR LEARNING SPACE</span><h3>{dashboardTab==="overview"?"Welcome to your learning space.":dashboardTab==="courses"?"Your learning.":dashboardTab==="bookings"?"Your sessions.":"Your profile."}</h3><p>{dashboardTab==="overview"?"Every step forward is progress. Pick up where you left off.":"A simple overview of your personal development journey."}</p></div><span className="dash-date">DEMO ACCOUNT</span></div>
-            {dashboardTab==="overview"? <><div className="dash-metrics"><div><span>PROGRAMME LENGTH</span><strong>03<small> months</small></strong><p>Structured learning journey</p></div><div><span>TRAINING COHORT</span><strong>15<small> max / trainer</small></strong><p>Train-the-Trainer cohort size</p></div><div><span>LEARNING PATH</span><strong className="metric-date">03 <small>stages</small></strong><p>Growth · Counselling · Leadership</p></div></div><div className="dash-course"><div className="course-art"><Waves size={28}/><span>MONTH 01</span></div><div className="course-info"><span className="eyebrow">PROGRAMME OVERVIEW</span><h4>Personal Growth</h4><p>Month 1 · Basic Counselling Skills · Leadership &amp; Integrity</p><div className="progress-line"><i style={{width:"33%"}}/></div></div><span className="continue-btn">DEMO VIEW</span></div></>:<div className="dash-placeholder"><div className="placeholder-icon">{dashboardTab==="courses"?<BookOpen/>:dashboardTab==="bookings"?<CalendarDays/>:<UserRound/>}</div><h4>{dashboardTab==="courses"?"Your programmes and modules":dashboardTab==="bookings"?"Your upcoming coaching sessions":"Your personal details"}</h4><p>This is a sample interface. The production portal would connect to verified student accounts and programme data.</p><button className="text-link" onClick={()=>setModal("login")}>Preview account access <ArrowUpRight size={14}/></button></div>}
-          </div></div>
-      </motion.div>
-      <div className="portal-features"><div><GraduationCap/><b>Structured learning</b><span>Courses and guided modules</span></div><div><Compass/><b>Visible progress</b><span>Know how far you've come</span></div><div><CalendarDays/><b>Coaching sessions</b><span>Keep your next step in view</span></div><div><ShieldCheck/><b>Responsible access</b><span>Built around responsible access</span></div></div>
-    </section>
-    <section className="booking-band"><RiverField/><div className="booking-inner"><div><p className="eyebrow"><span className="eyebrow-dot"/> COHORTS SO FAR · MAY 2026</p><h2>Lüderitz pilot.<br/><em>First graduation.</em></h2><p>Pilot cohort launched in Lüderitz, //Kharas Region. First graduation conducted in July 2026.</p></div><div className="booking-actions"><p className="cohort-limit">Cohorts run at 15 participants to a trainer in our Train-the-Trainer programme, so places are limited.</p><button className="button button-primary" onClick={()=>setModal("join")}>Apply to join a cohort <ArrowUpRight size={16}/></button><span><Clock3 size={13}/> Dates and availability confirmed by Dariva.</span></div></div></section>
-    <section className="impact-section section-pad" id="impact"><div className="section-head"><div><p className="eyebrow"><span className="eyebrow-dot"/> MEASURED, NOT CLAIMED</p><h2>Impact with<br/><em>integrity.</em></h2></div><p className="section-description">Dariva’s impact should be reported from verified cohort records and agreed programme measurements — not invented website statistics.</p></div><div className="impact-note"><strong>Our commitment</strong><span>Track participation, completion, learning outcomes and follow-up feedback with clear definitions and evidence.</span></div></section><section className="fees-section section-pad" id="fees"><div className="section-head"><div><p className="eyebrow"><span className="eyebrow-dot"/> WHAT IT COSTS</p><h2>One fee.<br/><em>Two ways to pay.</em></h2></div><p className="section-description">A three-month Mental Wellness Coaching programme.</p></div><div className="fee-grid"><article className="fee-card"><span>FULL COURSE FEE</span><strong>N$ 3,000</strong><p>For the 3-month programme</p><p>Or N$ 1,000 per month for three months</p><ul><li>Month 1 · Personal Growth</li><li>Month 2 · Basic Counselling</li><li>Month 3 · Leadership</li><li>Peer review and mentorship throughout</li></ul></article><article className="fee-admin"><span>ADMINISTRATIVE FEE</span><p>Administrative fee details to be confirmed directly with Dariva.</p></article></div></section><section className="audiences-section section-pad" id="audiences"><div className="section-head"><div><p className="eyebrow"><span className="eyebrow-dot"/> NINE AUDIENCES · THREE DOORS</p><h2>One purpose.<br/><em>Many pathways.</em></h2></div><p className="section-description">The programme is designed to reach people where they live, learn, worship and work.</p></div><div className="audience-grid"><article><span>01 / COMMUNITIES &amp; INDIVIDUALS</span><h3>People first.</h3><p>Individuals · Families · Youth · Basic counselling &amp; coaching</p><a href="#programmes">Explore programmes <ArrowUpRight size={14}/></a></article><article><span>02 / WORKPLACES &amp; GOVERNMENT</span><h3>Healthier teams.</h3><p>Businesses · Workplaces · Government</p><a href="#programmes">Explore programmes <ArrowUpRight size={14}/></a></article><article><span>03 / FAITH, SCHOOLS &amp; NGOs</span><h3>Stronger communities.</h3><p>Faith groups · Schools · NGOs</p><a href="#programmes">Explore programmes <ArrowUpRight size={14}/></a></article></div></section><section className="programme-details section-pad" id="programme-details"><div className="section-head"><div><p className="eyebrow"><span className="eyebrow-dot"/> THE THREE-MONTH JOURNEY</p><h2>Practical skills.<br/><em>Stronger lives.</em></h2></div><p className="section-description">A structured learning experience grounded in prevention, education and personal development.</p></div><div className="programme-benefits"><div><h3>Programme benefits</h3><p>Participants learn how to:</p><ul><li>Improve emotional wellbeing</li><li>Handle stress effectively</li><li>Communicate confidently</li><li>Develop resilience</li><li>Resolve conflict peacefully</li><li>Improve relationships</li><li>Increase self-awareness</li><li>Strengthen purpose</li><li>Build healthier lifestyles</li></ul><p className="suitable-label">Suitable for</p><p>Individuals · Families · Youth · Graduates · Government Departments · Businesses · NGOs · Churches</p></div><div className="programme-summary"><span>TRAINING LENGTH</span><strong>3 months</strong><span>FULL COURSE FEE</span><strong>N$ 3,000 <small>or N$ 1,000/month</small></strong><span>SUBSIDISED FEE</span><strong>N$ 1,500 <small>or N$ 500/month</small></strong><span>TRAIN-THE-TRAINER</span><strong>15 participants per programme</strong></div></div><div className="module-grid"><article><span>01 / PERSONAL GROWTH</span><h3>Personal Growth</h3><p>Everything begins with knowing yourself. Discover identity, values, strengths and purpose while developing practical life skills for long-term wellbeing.</p><h4>Topics include</h4><ul><li>Self-awareness and identity</li><li>Self-esteem, values and emotional intelligence</li><li>Goal setting and psychological flexibility</li><li>Trauma awareness and stress management</li><li>Conflict resolution and healthy relationships</li><li>Personal growth planning</li></ul><h4>Benefits</h4><p>Build confidence, emotional resilience, healthier decision-making, stronger relationships, motivation, positive habits and mental wellbeing.</p></article><article><span>02 / BASIC COUNSELLING</span><h3>Basic Counselling</h3><p>Everyone can learn to listen with compassion. Practical helping skills improve emotional support within communities and workplaces.</p><h4>Participants learn</h4><ul><li>Active listening and empathy</li><li>Communication skills and ethical helping</li><li>Confidentiality and crisis awareness</li><li>Referral skills and boundaries</li><li>Supporting vulnerable people</li></ul><h4>Useful in everyday roles</h4><p>Parents, supervisors, teachers, managers, church leaders, community volunteers and peer supporters.</p></article><article><span>03 / LEADERSHIP DEVELOPMENT</span><h3>Leadership Development</h3><p>Great leaders build healthy people. Develop emotionally intelligent leaders who can help create healthy workplace cultures.</p><h4>Leadership topics</h4><ul><li>Integrity, commitment, servanthood and humility</li><li>Building on the Rock and the making of a leader</li><li>Discovering your gifting and purpose</li><li>Leadership, management and administration</li><li>Time mastery and team building</li><li>Workplace wellbeing and ethical leadership</li><li>Decision-making and coaching</li></ul><h4>Organisational benefits</h4><p>Improved teamwork, employee engagement, communication, productivity and workplace culture, with lower absenteeism.</p></article></div><div className="programme-join"><div><span>JOIN A COHORT</span><h3>Tell us where you are and we will place you.</h3></div><a className="button button-primary" href="https://forms.gle/NVgkX1C4qKBavEaD6" target="_blank" rel="noreferrer">Apply to join a cohort <ArrowUpRight size={16}/></a></div></section><section className="faq-section section-pad" id="workplace"><div><p className="eyebrow"><span className="eyebrow-dot"/> WORKPLACE &amp; COMMUNITY</p><h2>Healthier people.<br/><em>Stronger teams.</em></h2><p className="muted-copy">For workplaces, government, faith groups, schools and NGOs seeking practical mental wellness and leadership development.</p></div><div className="faq-list"><div className="faq-item open"><p>Workplace wellness, community development and leadership programmes can be tailored around organisational needs. Contact Dariva to discuss scope and delivery.</p></div></div></section><section className="faq-section section-pad" id="faq"><div><p className="eyebrow"><span className="eyebrow-dot"/> GOOD TO KNOW</p><h2>Questions,<br/><em>answered.</em></h2></div><div className="faq-list">{[{q:"Who are Dariva's programmes for?",a:"The programmes are designed for individuals, families, youth, graduates, community leaders, organisations, NGOs, churches and businesses."},{q:"Are the programmes online or in person?",a:"The concept supports a flexible learning experience. Actual delivery formats, dates and availability should be confirmed directly with Dariva."},{q:"Can I book a coaching session?",a:"The proposed platform includes appointment requests and scheduling. In this concept, booking is a demonstration and does not create a real appointment."},{q:"Can organisations enquire about training?",a:"Yes. Dariva's workplace wellness and leadership services can be presented as a dedicated organisational pathway. Contact the team to discuss requirements."}].map((item,i)=><div className={"faq-item "+(faq===i?"open":"")} key={item.q}><button onClick={()=>setFaq(faq===i?null:i)}><span>{item.q}</span><ChevronDown size={18}/></button><AnimatePresence initial={false}>{faq===i&&<motion.p initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}}>{item.a}</motion.p>}</AnimatePresence></div>)}</div></section>
-    <section className="apply-partner section-pad" id="apply"><div><p className="eyebrow"><span className="eyebrow-dot"/> START WITH ONE PERSON</p><h2>It all starts<br/><em>with one person.</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out to us by applying.</p><a className="button button-primary" href="https://forms.gle/NVgkX1C4qKBavEaD6" target="_blank" rel="noreferrer">Apply to become a coach <ArrowUpRight size={16}/></a></div><div id="book-session"><p className="eyebrow"><span className="eyebrow-dot"/> BOOK A COACHING SESSION</p><h3>Build healthier communities together.</h3><p>Want to have a Mental Wellness Session with one of our Coaches? Book a session using the link. Organisations and partners can contact Dariva to explore collaboration.</p><button className="button button-outline" onClick={()=>setModal("book")}>Book a coaching session <ArrowUpRight size={16}/></button><div className="partner-link" id="partner"><p className="eyebrow">PARTNER WITH DARIVA</p><p>Organisations and partners can contact Dariva to explore collaboration.</p><a href="mailto:dariva.co001@gmail.com">Partner with us <ArrowUpRight size={14}/></a></div></div></section><footer className="site-footer" id="contact"><div className="footer-main"><div><a href="#top" className="brand-lockup footer-brand"><img className="dariva-logo" src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/dariva-logo.svg"} alt="Dariva.co — Purpose, People, Planet"/></a><p>To build emotionally resilient, self-sustaining communities and businesses throughout Namibia and Africa.</p><div className="footer-col"><a href="#approach">About Dariva.co</a><a href="#programmes">Programmes</a><a href="#workplace">Workplace</a><a href="#impact">Impact</a><a href="#apply">Apply</a><a href="#book-session">Book a Coaching Session</a><a href="#partner">Partner with us</a></div></div><div className="footer-col"><span>GET INVOLVED</span><a href="#partner">Partner with us</a><a href="#programme-details">Resources</a><a href="#contact">Contact</a></div><div className="footer-col"><span>CONTACT</span><a href="mailto:dariva.co001@gmail.com">dariva.co001@gmail.com</a><a href="https://wa.me/264813404364" target="_blank" rel="noreferrer">WhatsApp · +264 81 340 4364</a><span className="footer-location">P.O. Box 21287, Windhoek, Namibia, Africa</span></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Dariva.co · Purpose, People, Planet</span><a href="#review-note">Concept review notes <ArrowUpRight size={12}/></a></div></footer>
-    <section className="review-note" id="review-note"><div><span className="eyebrow"><span className="eyebrow-dot"/> FOR STAKEHOLDER REVIEW</span><h3>A design direction, not a production release.</h3><p>This independent concept demonstrates a possible Dariva digital experience. It is not connected to live accounts, student records, scheduling, payment providers or the production website. All booking, login and enrolment actions are simulated. Programme wording and operational details require Dariva's review and approval before implementation.</p></div><span className="concept-mark">CONCEPT<br/>01 / 01</span></section>
-    <Modal kind={modal} close={()=>setModal(null)}/>
+      <div className="dr-footer-bottom"><span>© {new Date().getFullYear()} Dariva.co. All rights reserved.</span><span>Purpose, People, Planet</span><a href="https://dariva.co/photography-credits" target="_blank" rel="noreferrer">Photography credits</a></div>
+      <p className="dr-crisis">Dariva.co provides education and coaching, not therapy or crisis care. If you or someone you know is in immediate danger or crisis, contact emergency services or a registered mental health professional.</p>
+    </footer>
+    <ReviewModal open={donateOpen} close={() => setDonateOpen(false)}/>
   </div>;
 }
