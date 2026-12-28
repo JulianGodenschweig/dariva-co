@@ -9,6 +9,7 @@ const links=[
  {href:"/#workplace",label:"Workplace"},
  {href:"/news",label:"News"},
  {href:"/opportunities",label:"Opportunities"},
+ {href:"/book",label:"Book a session"},
  {href:"/contact",label:"Contact"}
 ];
 export default function DarivaPublicShell({children}:{children:ReactNode}){
