@@ -125,6 +125,16 @@ try {
           assert.ok(result.navFitsContent, `${engine.name} ${viewport.width}px ${route}: navigation items exceed the header content width`);
           assert.equal(result.overlaps.length, 0, `${engine.name} ${viewport.width}px ${route}: text/control overlap: ${JSON.stringify(result.overlaps)}`);
           assert.deepEqual(pageErrors, [], `${engine.name} ${viewport.width}px ${route}: browser errors: ${pageErrors.join("; ")}`);
+          const internalLinks = await page.locator("a[href]").evaluateAll(anchors =>
+            [...new Set(anchors.map(anchor => {
+              const url = new URL(anchor.href, location.href);
+              return url.origin === location.origin ? url.href : null;
+            }).filter(Boolean))]
+          );
+          for (const href of internalLinks) {
+            const response = await page.request.get(href);
+            assert.equal(response.status(), 200, `${engine.name} ${viewport.width}px ${route}: broken internal link ${href}`);
+          }
           const routeName = route.replace(/^\\/+|\\/+$/g, "").replaceAll("/", "-") || "home";
           const engineName = engine.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
           await page.screenshot({
