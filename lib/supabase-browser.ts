@@ -104,3 +104,71 @@ export async function dbRequest<T>(path: string, session: DarivaSession | null, 
   if (!response.ok) throw new Error((data && (data.message || data.details || data.hint)) || "Could not load Dariva data.");
   return data as T;
 }
+
+export async function invokeEdgeFunction<T>(name: string, session: DarivaSession, payload: unknown): Promise<T> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/${encodeURIComponent(name)}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload ?? {}),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || data.message || `The ${name} service returned an error.`);
+  }
+  return data as T;
+}
+
+export async function uploadStorageFile(
+  bucket: string,
+  path: string,
+  file: File,
+  session: DarivaSession,
+): Promise<{ Key?: string }> {
+  const safePath = path.split("/").map((part) => encodeURIComponent(part)).join("/");
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(bucket)}/${safePath}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": file.type || "application/octet-stream",
+      "x-upsert": "false",
+    },
+    body: file,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || data.error || "File upload failed.");
+  return data as { Key?: string };
+}
+
+export async function requestPasswordReset(email: string) {
+  const redirectTo = typeof window === "undefined" ? undefined : `${window.location.origin}/portal?reset=1`;
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, ...(redirectTo ? { redirect_to: redirectTo } : {}) }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.msg || data.message || "Password reset request failed.");
+  return data;
+}
+
+export async function updatePassword(newPassword: string) {
+  const session = await validSession();
+  if (!session) throw new Error("Your password reset link has expired. Request a new one.");
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ password: newPassword }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.msg || data.message || "Password could not be updated.");
+  return data;
+}
