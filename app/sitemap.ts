@@ -3,7 +3,8 @@ import type { MetadataRoute } from "next";
 const base = "https://dariva.co";
 const routes = [
   "/", "/about", "/programmes", "/business", "/community-counsellor",
-  "/impact", "/resources", "/partner", "/contact", "/apply",
+  "/impact", "/resources", "/partner", "/contact", "/apply", "/assessment",
+  "/programmes/personal-growth", "/programmes/basic-counselling", "/programmes/leadership-development",
   "/news", "/opportunities", "/book"
 ];
 
