@@ -7,7 +7,7 @@ import {
  Plus, Search, Send, Settings, ShieldCheck, Upload, Users, Wallet, X
 } from "lucide-react";
 import {
- dbRequest, invokeEdgeFunction, readSession, requestPasswordReset, signIn,
+ dbRequest, downloadStorageFile, invokeEdgeFunction, readSession, requestPasswordReset, signIn,
  signOut, signUp, uploadStorageFile, validSession, type DarivaSession
 } from "@/lib/supabase-browser";
 
@@ -234,12 +234,8 @@ export default function PortalApp(){
  }
  async function downloadResource(path:string){
   if(!session)return;setBusy(true);setError("");
-  try{
-   const pathPart=path.split("/").map(encodeURIComponent).join("/");
-   const response=await fetch("https://wahsvincorrcilbpngpn.supabase.co/storage/v1/object/authenticated/course-materials/"+pathPart,{headers:{apikey:"sb_publishable_mR0TD8jVKeDC1l8NxD_aPg_fo1z9ka7",Authorization:"Bearer "+session.access_token}});
-   if(!response.ok)throw new Error("This resource is not available to your account.");
-   const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=path.split("/").pop()||"dariva-resource";a.click();URL.revokeObjectURL(url);
-  }catch(e){setError(e instanceof Error?e.message:"Could not download this resource.")}finally{setBusy(false)}
+  try{const blob=await downloadStorageFile("course-materials",path,session);const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=path.split("/").pop()||"dariva-resource";a.click();URL.revokeObjectURL(url);}
+  catch(e){setError(e instanceof Error?e.message:"Could not download this resource.")}finally{setBusy(false)}
  }
  async function markComplete(lesson:Lesson){
   if(!session)return;setBusy(true);setError("");
