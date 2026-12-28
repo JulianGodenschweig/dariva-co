@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { chromium, webkit } from "playwright";
 
 const root = resolve("out");
+const screenshots = resolve("artifacts/screenshots");
+await mkdir(screenshots, { recursive: true });
 const routes = [
   "/", "/about/", "/assessment/", "/business/", "/community-counsellor/",
-  "/contact/", "/impact/", "/partner/", "/programmes/",
+  "/apply/", "/book/", "/contact/", "/impact/", "/news/", "/opportunities/",
+  "/partner/", "/portal/", "/programmes/", "/resources/",
   "/programmes/personal-growth/", "/programmes/basic-counselling/",
-  "/programmes/leadership-development/", "/resources/",
+  "/programmes/leadership-development/",
 ];
 const viewports = [
   { width: 320, height: 640 },
@@ -122,6 +125,12 @@ try {
           assert.ok(result.navFitsContent, `${engine.name} ${viewport.width}px ${route}: navigation items exceed the header content width`);
           assert.equal(result.overlaps.length, 0, `${engine.name} ${viewport.width}px ${route}: text/control overlap: ${JSON.stringify(result.overlaps)}`);
           assert.deepEqual(pageErrors, [], `${engine.name} ${viewport.width}px ${route}: browser errors: ${pageErrors.join("; ")}`);
+          const routeName = route.replace(/^\\/+|\\/+$/g, "").replaceAll("/", "-") || "home";
+          const engineName = engine.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+          await page.screenshot({
+            path: resolve(screenshots, `${engineName}-${viewport.width}-${routeName}.png`),
+            fullPage: true,
+          });
           checks++;
         }
 
