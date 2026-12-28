@@ -3,8 +3,8 @@ import "./review.css";
 import ReviewExperience from "./ReviewExperience";
 
 export const metadata: Metadata = {
-  title: "Dariva Flow — Private Design Review",
-  description: "A non-production design concept for Dariva.co. Prepared for stakeholder review.",
+  title: "Dariva.co — Purpose, People, Planet",
+  description: "Dariva.co mental wellness coaching, community programmes and digital learning platform preview.",
   robots: { index: false, follow: false },
 };
 
