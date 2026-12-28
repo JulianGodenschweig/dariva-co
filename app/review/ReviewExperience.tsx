@@ -39,7 +39,7 @@ const modules = [
 ];
 
 const audience = [
-  { title: "Communities & individuals", desc: "Personal growth, basic counselling skills and the route to becoming a community coach.", image: "/images/community-joy.jpg", icon: Users },
+  { title: "Communities & individuals", desc: "Personal growth, basic counselling & coaching, and the route to becoming a community coach.", image: "/images/community-joy.jpg", icon: Users },
   { title: "Workplaces & government", desc: "Employee wellness, burnout prevention and emotionally intelligent leadership.", image: "/images/partnership.jpg", icon: Building2 },
   { title: "Faith, schools & NGOs", desc: "Practical helping skills for the people communities already turn to first.", image: "/images/seminar.jpg", icon: HeartHandshake }
 ];
@@ -175,7 +175,7 @@ export default function ReviewExperience() {
         <div className="dr-hero-copy">
           <span className="dr-eyebrow"><i/> MENTAL WELLNESS · NAMIBIA · AFRICA</span>
           <h1>Healthier people.<br/><em>Stronger communities.</em></h1>
-          <p className="dr-hero-lede">Mental wellness starts with one person. Dariva.co equips individuals, workplaces and communities with practical skills to grow, support one another and recognise when professional help is needed.</p>
+          <p className="dr-hero-lede">Mental wellness starts with one person. Building stronger communities, healthier workplaces and better leaders through practical skills that help people grow, support one another and recognise when professional help is needed.</p>
           <div className="dr-hero-actions"><a className="dr-button dr-button-primary" href="#programmes">Explore the programme <ArrowRight size={17}/></a><button className="dr-button dr-button-light" onClick={() => setDonateOpen(true)}>Support the work <HeartHandshake size={17}/></button></div>
           <div className="dr-hero-trust"><span><ShieldCheck size={16}/> Prevention-led</span><span><Users size={16}/> Community-rooted</span><span><ChartNoAxesCombined size={16}/> Measured learning</span></div>
         </div>
@@ -200,7 +200,7 @@ export default function ReviewExperience() {
         <motion.div className="dr-about-copy" {...reveal}>
           <span className="dr-kicker">ABOUT DARIVA.CO</span>
           <h2>A river flows, connects <em>and nourishes.</em></h2>
-          <p className="dr-lead">That is the idea behind Dariva. Mental wellness should flow into households, workplaces and communities—not only be addressed when someone reaches crisis.</p>
+          <p className="dr-lead">Because when people become emotionally healthier, households, businesses and communities become stronger. That is the idea behind Dariva: mental wellness should flow into everyday life, not only be addressed when someone reaches crisis.</p>
           <p>Dariva.co is a Namibia-based social enterprise developing front-line mental wellness coaching. We equip people with practical skills, support responsible community care and connect individuals to professional services when a situation is beyond a coach's scope.</p>
           <div className="dr-mission-card"><span>OUR MISSION</span><b>Make mental wellness accessible, practical and sustainable through education, coaching, community support and leadership development.</b></div>
           <a className="dr-text-link" href="#approach">See how the model works <ArrowRight size={16}/></a>
