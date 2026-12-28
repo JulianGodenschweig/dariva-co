@@ -21,6 +21,7 @@ export default function BookPage(){
    if(form.date<today)throw new Error("Choose a date from today onwards.");
    const details=[
     "Coaching session booking request",
+    "Contact phone: "+form.phone.trim(),
     "Session type: "+form.session_type,
     "Preferred date: "+form.date,
     "Preferred time: "+form.time+" (Namibia time, CAT)",
