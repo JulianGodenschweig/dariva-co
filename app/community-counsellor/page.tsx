@@ -6,6 +6,7 @@ import { communityCounsellor, programmes } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Become a Community Counsellor",
   description: communityCounsellor.body,
+  alternates: { canonical: "https://dariva.co/community-counsellor" },
 };
 
 const counselling = programmes.find((p) => p.slug === "basic-counselling")!;
