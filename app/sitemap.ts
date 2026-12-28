@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const base = "https://www.dariva.co";
+const base = "https://dariva.co";
 const routes = [
   "/", "/about", "/programmes", "/business", "/community-counsellor",
   "/impact", "/resources", "/partner", "/contact", "/apply",
