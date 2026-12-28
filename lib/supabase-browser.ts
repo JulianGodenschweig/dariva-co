@@ -43,7 +43,7 @@ async function authRequest<T>(path: string, body?: unknown, token?: string): Pro
 
 export async function signUp(email: string, password: string, fullName: string) {
   const result = await authRequest<{ access_token?: string; refresh_token?: string; expires_in?: number; user: DarivaSession["user"] }>(
-    "signup",
+    `signup?redirect_to=${encodeURIComponent(`${window.location.origin}/portal`)}`,
     { email, password, data: { full_name: fullName } },
   );
   if (result.access_token && result.refresh_token) {
