@@ -72,7 +72,7 @@ Additional tracked migrations applied to the active Supabase project:
 
 - `dariva_public_policy_function_fix` — prevents anonymous programme and module reads from invoking authenticated-only helper functions.
 - `dariva_applicant_status_read_access` — lets authenticated applicants see only their own application status.
-- `dariva_coach_scope_read_access` — gives a coach access only to assigned cohort records, learner profiles, progress and assessment responses.
+- `dariva_coach_scope_read_access` — gives a coach access only to assigned cohort records, learner profiles, progress and assessment responses.\n- `dariva_enrolment_and_assessment_notification_events` — queues cohort enrolment changes and submitted assessments for the administrator digest.
 - `dariva_super_admin_inherits_admin_access` — ensures the verified owner has the full administrator data scope.
 - `dariva_restrict_role_grants_to_super_admin` — locks role assignment to the super administrator.
 - `dariva_profiles_and_submission_policy_hardening` — makes account email immutable from the profile form and binds receipt uploads and assessment answers to the authenticated learner.
