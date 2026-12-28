@@ -7,7 +7,8 @@ import Footer from "@/components/layout/Footer";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/review") return <>{children}</>;
+  const standaloneRoutes = ["/", "/review", "/portal", "/apply", "/news", "/opportunities"];
+  if (standaloneRoutes.includes(pathname) || pathname.startsWith("/opportunities/")) return <>{children}</>;
   return (
     <>
       <Navbar />
