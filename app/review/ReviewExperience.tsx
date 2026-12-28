@@ -163,7 +163,7 @@ export default function ReviewExperience() {
   return <div className="dariva-review" id="top">
     <div className="dr-preview-strip"><span className="dr-preview-dot"/> PRIVATE DESIGN REVIEW <span className="dr-strip-divider"/> Dariva.co · Namibia & Africa <a href="#platform">Explore platform preview <ArrowUpRight size={12}/></a></div>
     <header className="dr-header">
-      <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
+      <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img loading="lazy" decoding="async" src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
       <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
@@ -180,7 +180,7 @@ export default function ReviewExperience() {
           <div className="dr-hero-trust"><span><ShieldCheck size={16}/> Prevention-led</span><span><Users size={16}/> Community-rooted</span><span><ChartNoAxesCombined size={16}/> Measured learning</span></div>
         </div>
         <div className="dr-hero-visual">
-          <div className="dr-hero-photo"><img src="/images/community-children.jpg" alt="Children together in a community" fetchPriority="high"/><div className="dr-photo-caption"><span>THE DARIVA APPROACH</span><b>Wellness that flows from one person to many.</b></div></div>
+          <div className="dr-hero-photo"><img src="/images/community-children.jpg" alt="Children together in a community" fetchPriority="high" decoding="async"/><div className="dr-photo-caption"><span>THE DARIVA APPROACH</span><b>Wellness that flows from one person to many.</b></div></div>
           <div className="dr-float-card dr-float-top"><span className="dr-float-icon"><HeartHandshake size={18}/></span><span><b>People first</b><small>Skills that strengthen everyday life</small></span></div>
           <div className="dr-float-card dr-float-bottom"><span className="dr-float-number">03</span><span><b>One course</b><small>Three months · one clear progression</small></span></div>
           <div className="dr-hero-orbit" aria-hidden="true"/>
@@ -209,13 +209,13 @@ export default function ReviewExperience() {
 
       <section className="dr-section dr-approach" id="approach">
         <div className="dr-section-heading"><div><span className="dr-kicker">WHO WE SERVE</span><h2>Nine audiences.<br/><em>Three doors.</em></h2></div><p>Different settings. One shared goal: practical mental wellness skills that help people and the organisations around them thrive.</p></div>
-        <div className="dr-audience-grid">{audience.map((item, i) => { const Icon = item.icon; return <motion.a href="#programmes" className="dr-audience-card" key={item.title} {...reveal}><div className="dr-audience-image"><img src={item.image} alt=""/><span>0{i+1}</span></div><div className="dr-audience-content"><Icon size={21}/><h3>{item.title}</h3><p>{item.desc}</p><span className="dr-card-link">Explore programmes <ArrowUpRight size={15}/></span></div></motion.a>; })}</div>
+        <div className="dr-audience-grid">{audience.map((item, i) => { const Icon = item.icon; return <motion.a href="#programmes" className="dr-audience-card" key={item.title} {...reveal}><div className="dr-audience-image"><img loading="lazy" decoding="async" src={item.image} alt=""/><span>0{i+1}</span></div><div className="dr-audience-content"><Icon size={21}/><h3>{item.title}</h3><p>{item.desc}</p><span className="dr-card-link">Explore programmes <ArrowUpRight size={15}/></span></div></motion.a>; })}</div>
         <div className="dr-audience-tags"><span>Communities</span><span>Businesses</span><span>Government</span><span>Schools</span><span>Churches</span><span>NGOs</span><span>Youth</span><span>Graduates</span><span>Community leaders</span></div>
       </section>
 
       <section className="dr-programmes" id="programmes">
         <div className="dr-section-heading dr-programme-heading"><div><span className="dr-kicker">THE MENTAL WELLNESS COACHING PROGRAMME</span><h2>One course.<br/><em>Three months.</em></h2></div><p>Participants follow the same progression: develop the person, equip the coach, develop the leader. Cohorts run in person and fully online.</p></div>
-        <div className="dr-module-list">{modules.map((module, i) => <motion.article className="dr-module" key={module.number} {...reveal}><div className="dr-module-image"><img src={module.image} alt={module.title}/><span>{module.number} / 03</span></div><div className="dr-module-content"><span className="dr-module-month">{module.month.toUpperCase()}</span><h3>{module.title}</h3><b className="dr-module-intro">{module.intro}</b><p>{module.body}</p><ul>{module.topics.map(topic => <li key={topic}><Check size={14}/>{topic}</li>)}</ul></div></motion.article>)}</div>
+        <div className="dr-module-list">{modules.map((module, i) => <motion.article className="dr-module" key={module.number} {...reveal}><div className="dr-module-image"><img loading="lazy" decoding="async" src={module.image} alt={module.title}/><span>{module.number} / 03</span></div><div className="dr-module-content"><span className="dr-module-month">{module.month.toUpperCase()}</span><h3>{module.title}</h3><b className="dr-module-intro">{module.intro}</b><p>{module.body}</p><ul>{module.topics.map(topic => <li key={topic}><Check size={14}/>{topic}</li>)}</ul></div></motion.article>)}</div>
         <div className="dr-programme-foot"><span><GraduationCap size={19}/> Train-the-Trainer model</span><span><Users size={19}/> 15 participants per trainer</span><span><BookOpen size={19}/> Peer review and mentorship throughout</span></div>
       </section>
 
