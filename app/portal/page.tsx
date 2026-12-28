@@ -117,7 +117,7 @@ export default function PortalApp(){
   if(programmeRows[0])setCohortForm(x=>({...x,programme_id:x.programme_id||programmeRows[0].id}));
   if(moduleRows[0])setLessonForm(x=>({...x,module_id:x.module_id||moduleRows[0].id}));
   if(roleNames.includes("admin")||roleNames.includes("super_admin")){
-   const [apps,people,allRoles,cohortRows,payRows,enrolRows,orgs,opps,posts,queue,events,tests,settings]=await Promise.all([
+   const [apps,people,allRoles,cohortRows,payRows,enrolRows,orgs,opps,posts,queue,events,tests,settings,contactRows]=await Promise.all([
     dbRequest<Application[]>("applications?select=id,full_name,email,phone,town,status,created_at,programme_id&order=created_at.desc&limit=500",current),
     dbRequest<Profile[]>("profiles?select=id,email,full_name,phone,town&order=created_at.desc&limit=1000",current),
     dbRequest<RoleRow[]>("user_roles?select=user_id,role",current),
@@ -131,7 +131,8 @@ export default function PortalApp(){
     dbRequest<Outbox[]>("notification_outbox?select=id,event_type,subject,status,created_at&order=created_at.desc&limit=100",current),
     dbRequest<Audit[]>("audit_events?select=id,action,entity_type,entity_id,created_at&order=created_at.desc&limit=100",current),
     dbRequest<Assessment[]>("assessments?select=id,module_id,title,instructions,total_points,pass_mark,status&order=created_at.desc",current),
-    dbRequest<{value:{instructions?:string}}[]>("site_settings?select=value&key=eq.payment_instructions",current)
+    dbRequest<{value:{instructions?:string}}[]>("site_settings?select=value&key=eq.payment_instructions",current),
+     dbRequest<ContactMessage[]>("contact_messages?select=id,name,email,organisation,topic,message,status,created_at&order=created_at.desc&limit=500",current)
    ]);
    setApplications(apps);setProfiles(people);setUserRoles(allRoles);setCohorts(cohortRows);setPayments(payRows);setEnrolments(enrolRows);setCoachAssignments(coachRows);
    setOrganisations(orgs);setOpportunities(opps);setNews(posts);setOutbox(queue);setAudit(events);setAssessments(tests);setContacts(contactRows);
