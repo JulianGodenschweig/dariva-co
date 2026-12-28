@@ -14,6 +14,7 @@ The new project is separate from the earlier Supabase account. It starts with an
 3. `dariva_lms_api_privileges` — least-privilege API grants.
 4. `dariva_lms_rls_hardening` — application, lesson, assessment, progress, attempt and payment policy restrictions.
 5. `dariva_lms_function_and_content_hardening` — restricts role helper execution and course lesson visibility.
+6. `dariva_public_policy_function_fix` — keeps public programme/module reads independent of authenticated-only helper functions.
 
 All 16 public tables have Row Level Security enabled. Do not run the older files in `supabase/sql/01_profiles.sql` through `04_course_settings.sql` against this project: they describe an earlier student/lecturer schema and are not the active schema.
 
