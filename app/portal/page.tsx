@@ -1,47 +1,340 @@
 "use client";
-import "./portal.css";
-import { type FormEvent, useEffect, useState } from "react";
-import { dbRequest, readSession, signIn, signOut, signUp, validSession, type DarivaSession } from "@/lib/supabase-browser";
-type Programme={id:string;title:string;summary:string|null;fee_nad:number};
-type Module={id:string;title:string;description:string|null;sequence:number};
-type Application={id:string;full_name:string;email:string;town:string|null;status:string;created_at:string};
-export default function PortalPage(){
- const [session,setSession]=useState<DarivaSession|null>(null),[roles,setRoles]=useState<string[]>([]);
- const [programmes,setProgrammes]=useState<Programme[]>([]),[modules,setModules]=useState<Module[]>([]),[applications,setApplications]=useState<Application[]>([]);
- const [mode,setMode]=useState<"login"|"signup">("login"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[fullName,setFullName]=useState("");
- const [applicant,setApplicant]=useState({full_name:"",email:"",phone:"",town:"",motivation:""}),[applicationSent,setApplicationSent]=useState(false);
- async function load(current:DarivaSession){
-  const [rr,pp,mm]=await Promise.all([
-   dbRequest<{role:string}[]>("user_roles?select=role&user_id=eq."+current.user.id,current),
-   dbRequest<Programme[]>("programmes?select=id,title,summary,fee_nad&is_published=eq.true",current),
-   dbRequest<Module[]>("modules?select=id,title,description,sequence&is_published=eq.true&order=sequence.asc",current)]);
-  setRoles(rr.map(x=>x.role));setProgrammes(pp);setModules(mm);
-  if(rr.some(x=>x.role==="admin"))setApplications(await dbRequest<Application[]>("applications?select=id,full_name,email,town,status,created_at&order=created_at.desc",current));
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+ Activity, AlertCircle, ArrowDownToLine, ArrowRight, BadgeCheck, BookOpen,
+ BriefcaseBusiness, CalendarDays, Check, ClipboardList, FileSpreadsheet,
+ FileText, GraduationCap, LayoutDashboard, LogOut, Mail, Menu, Newspaper,
+ Plus, Search, Send, Settings, ShieldCheck, Upload, Users, Wallet, X
+} from "lucide-react";
+import {
+ dbRequest, invokeEdgeFunction, readSession, requestPasswordReset, signIn,
+ signOut, signUp, uploadStorageFile, validSession, type DarivaSession
+} from "@/lib/supabase-browser";
+
+type RoleRow={user_id:string;role:string};
+type Profile={id:string;email:string|null;full_name:string|null;phone?:string|null;town?:string|null};
+type Programme={id:string;title:string;fee_nad:number;admin_fee_nad:number;summary:string|null};
+type Module={id:string;programme_id:string;title:string;description:string|null;sequence:number};
+type Application={id:string;full_name:string;email:string;phone:string|null;town:string|null;status:string;created_at:string;programme_id:string|null};
+type Cohort={id:string;programme_id:string;name:string;starts_on:string|null;ends_on:string|null;capacity:number;is_open:boolean};
+type Payment={id:string;learner_id:string;enrolment_id:string|null;amount_nad:number;payment_reference:string|null;proof_path:string|null;status:string;created_at:string};
+type Enrolment={id:string;learner_id:string;cohort_id:string;status:string;cohorts?:{id:string;name:string;programme_id:string}|null};
+type Lesson={id:string;module_id:string;title:string;summary:string|null;resource_path:string|null;resource_type:string|null;sequence:number};
+type Progress={id:string;lesson_id:string;completed_at:string|null};
+type Assessment={id:string;module_id:string;title:string;instructions:string|null;total_points:number;pass_mark:number;status:string};
+type NewsPost={id:string;title:string;slug:string;excerpt:string|null;body_markdown:string;category:string;status:string;published_at:string|null};
+type Opportunity={id:string;organisation_id:string;title:string;slug:string;opportunity_type:string;summary:string;description:string;location:string|null;region:string|null;status:string;closes_at:string|null};
+type Organisation={id:string;name:string;contact_email:string;status:string;owner_user_id:string|null;organisation_type:string};
+type Outbox={id:string;event_type:string;subject:string;status:string;created_at:string};
+type Audit={id:number;action:string;entity_type:string;entity_id:string|null;created_at:string};
+type TabId="overview"|"applications"|"learners"|"learning"|"cohorts"|"payments"|"opportunities"|"news"|"team"|"reports"|"notifications"|"settings";
+const tabs:{id:TabId;label:string;icon:any;scope:string[]}[]=[
+ {id:"overview",label:"Overview",icon:LayoutDashboard,scope:["all"]},
+ {id:"applications",label:"Applications",icon:ClipboardList,scope:["admin"]},
+ {id:"learners",label:"Learners",icon:Users,scope:["admin","coach"]},
+ {id:"learning",label:"Learning & content",icon:BookOpen,scope:["admin","coach","learner"]},
+ {id:"cohorts",label:"Cohorts",icon:CalendarDays,scope:["admin","coach"]},
+ {id:"payments",label:"Payments",icon:Wallet,scope:["admin","learner"]},
+ {id:"opportunities",label:"Opportunities",icon:BriefcaseBusiness,scope:["admin","partner","learner"]},
+ {id:"news",label:"Newsroom",icon:Newspaper,scope:["admin"]},
+ {id:"team",label:"Team & access",icon:ShieldCheck,scope:["super_admin"]},
+ {id:"reports",label:"Reports",icon:FileSpreadsheet,scope:["admin"]},
+ {id:"notifications",label:"Notifications",icon:Mail,scope:["admin"]},
+ {id:"settings",label:"Settings",icon:Settings,scope:["admin"]}
+];
+const statusOptions=["received","reviewing","accepted","waitlisted","rejected"];
+const money=(n:number)=>"N$"+Number(n||0).toLocaleString("en-NA",{maximumFractionDigits:2});
+const dateText=(v:string|null)=>v?new Date(v).toLocaleDateString("en-NA",{day:"numeric",month:"short",year:"numeric"}):"—";
+const slug=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+export default function PortalApp(){
+ const [session,setSession]=useState<DarivaSession|null>(null);
+ const [roles,setRoles]=useState<string[]>([]);
+ const [profile,setProfile]=useState<Profile|null>(null);
+ const [activeTab,setActiveTab]=useState<TabId>("overview");
+ const [drawer,setDrawer]=useState(false);
+ const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const [error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [authMode,setAuthMode]=useState<"login"|"signup"|"reset">("login");
+ const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[fullName,setFullName]=useState(""),[resetEmail,setResetEmail]=useState("");
+ const [search,setSearch]=useState("");
+
+ const [programmes,setProgrammes]=useState<Programme[]>([]),[modules,setModules]=useState<Module[]>([]);
+ const [applications,setApplications]=useState<Application[]>([]),[profiles,setProfiles]=useState<Profile[]>([]);
+ const [userRoles,setUserRoles]=useState<RoleRow[]>([]),[cohorts,setCohorts]=useState<Cohort[]>([]);
+ const [payments,setPayments]=useState<Payment[]>([]),[enrolments,setEnrolments]=useState<Enrolment[]>([]);
+ const [lessons,setLessons]=useState<Lesson[]>([]),[progress,setProgress]=useState<Progress[]>([]);
+ const [assessments,setAssessments]=useState<Assessment[]>([]),[news,setNews]=useState<NewsPost[]>([]);
+ const [opportunities,setOpportunities]=useState<Opportunity[]>([]),[organisations,setOrganisations]=useState<Organisation[]>([]);
+ const [outbox,setOutbox]=useState<Outbox[]>([]),[audit,setAudit]=useState<Audit[]>([]);
+ const [paymentText,setPaymentText]=useState("");
+
+ const [cohortForm,setCohortForm]=useState({programme_id:"",name:"",starts_on:"",ends_on:"",capacity:"15"});
+ const [lessonForm,setLessonForm]=useState({module_id:"",title:"",summary:"",resource_type:"pdf"});
+ const [lessonFile,setLessonFile]=useState<File|null>(null);
+ const [newsForm,setNewsForm]=useState({title:"",category:"update",excerpt:"",body_markdown:""});
+ const [inviteForm,setInviteForm]=useState({email:"",role:"admin"});
+ const [organisationForm,setOrganisationForm]=useState({name:"",organisation_type:"employer",contact_name:"",contact_email:"",contact_phone:"",website_url:"",description:""});
+ const [opportunityForm,setOpportunityForm]=useState({organisation_id:"",title:"",opportunity_type:"job",summary:"",description:"",location:"",region:"",closes_at:"",skills:""});
+ const [paymentForm,setPaymentForm]=useState({enrolment_id:"",amount:"3000",reference:""});
+ const [paymentProof,setPaymentProof]=useState<File|null>(null);
+
+ const isSuper=roles.includes("super_admin"),isAdmin=isSuper||roles.includes("admin"),isCoach=roles.includes("coach"),isPartner=roles.includes("partner");
+ const isLearner=roles.includes("learner")||(!isAdmin&&!isCoach&&!isPartner);
+ const displayName=profile?.full_name||String(session?.user.user_metadata?.full_name||"there");
+ const visibleTabs=tabs.filter(t=>t.scope.includes("all")||(isAdmin&&t.scope.includes("admin"))||(isSuper&&t.scope.includes("super_admin"))||(isCoach&&t.scope.includes("coach"))||(isPartner&&t.scope.includes("partner"))||(isLearner&&t.scope.includes("learner")));
+
+ async function loadWorkspace(current:DarivaSession){
+  const uid=current.user.id;
+  const [roleRows,ownProfile,programmeRows,moduleRows]=await Promise.all([
+   dbRequest<RoleRow[]>("user_roles?select=user_id,role&user_id=eq."+uid,current),
+   dbRequest<Profile[]>("profiles?select=id,email,full_name,phone,town&id=eq."+uid,current),
+   dbRequest<Programme[]>("programmes?select=id,title,fee_nad,admin_fee_nad,summary&is_published=eq.true",current),
+   dbRequest<Module[]>("modules?select=id,programme_id,title,description,sequence&is_published=eq.true&order=sequence.asc",current)
+  ]);
+  const roleNames=roleRows.map(x=>x.role);
+  setRoles(roleNames);setProfile(ownProfile[0]||null);setProgrammes(programmeRows);setModules(moduleRows);
+  if(programmeRows[0])setCohortForm(x=>({...x,programme_id:x.programme_id||programmeRows[0].id}));
+  if(moduleRows[0])setLessonForm(x=>({...x,module_id:x.module_id||moduleRows[0].id}));
+  if(roleNames.includes("admin")||roleNames.includes("super_admin")){
+   const [apps,people,allRoles,cohortRows,payRows,enrolRows,orgs,opps,posts,queue,events,tests,settings]=await Promise.all([
+    dbRequest<Application[]>("applications?select=id,full_name,email,phone,town,status,created_at,programme_id&order=created_at.desc&limit=500",current),
+    dbRequest<Profile[]>("profiles?select=id,email,full_name,phone,town&order=created_at.desc&limit=1000",current),
+    dbRequest<RoleRow[]>("user_roles?select=user_id,role",current),
+    dbRequest<Cohort[]>("cohorts?select=id,programme_id,name,starts_on,ends_on,capacity,is_open&order=created_at.desc",current),
+    dbRequest<Payment[]>("payments?select=id,learner_id,enrolment_id,amount_nad,payment_reference,proof_path,status,created_at&order=created_at.desc&limit=500",current),
+    dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&order=created_at.desc&limit=500",current),
+    dbRequest<Organisation[]>("partner_organisations?select=id,name,contact_email,status,owner_user_id,organisation_type&order=created_at.desc",current),
+    dbRequest<Opportunity[]>("opportunities?select=id,organisation_id,title,slug,opportunity_type,summary,description,location,region,status,closes_at&order=created_at.desc",current),
+    dbRequest<NewsPost[]>("news_posts?select=id,title,slug,excerpt,body_markdown,category,status,published_at&order=created_at.desc",current),
+    dbRequest<Outbox[]>("notification_outbox?select=id,event_type,subject,status,created_at&order=created_at.desc&limit=100",current),
+    dbRequest<Audit[]>("audit_events?select=id,action,entity_type,entity_id,created_at&order=created_at.desc&limit=100",current),
+    dbRequest<Assessment[]>("assessments?select=id,module_id,title,instructions,total_points,pass_mark,status&order=created_at.desc",current),
+    dbRequest<{value:{instructions?:string}}[]>("site_settings?select=value&key=eq.payment_instructions",current)
+   ]);
+   setApplications(apps);setProfiles(people);setUserRoles(allRoles);setCohorts(cohortRows);setPayments(payRows);setEnrolments(enrolRows);
+   setOrganisations(orgs);setOpportunities(opps);setNews(posts);setOutbox(queue);setAudit(events);setAssessments(tests);
+   setPaymentText(settings[0]?.value?.instructions||"");
+  }else if(roleNames.includes("coach")){
+   const assignments=await dbRequest<{cohort_id:string}[]>("cohort_coaches?select=cohort_id&coach_id=eq."+uid,current);
+   const ids=assignments.map(x=>x.cohort_id);
+   if(ids.length){
+    const [cohortRows,enrolRows]=await Promise.all([
+     dbRequest<Cohort[]>("cohorts?select=id,programme_id,name,starts_on,ends_on,capacity,is_open&id=in.("+ids.join(",")+")",current),
+     dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&cohort_id=in.("+ids.join(",")+")",current)
+    ]);
+    setCohorts(cohortRows);setEnrolments(enrolRows);
+   }
+  }else if(roleNames.includes("partner")){
+   const orgs=await dbRequest<Organisation[]>("partner_organisations?select=id,name,contact_email,status,owner_user_id,organisation_type&owner_user_id=eq."+uid,current);
+   setOrganisations(orgs);
+   if(orgs.length){
+    const opps=await dbRequest<Opportunity[]>("opportunities?select=id,organisation_id,title,slug,opportunity_type,summary,description,location,region,status,closes_at&organisation_id=in.("+orgs.map(x=>x.id).join(",")+")",current);
+    setOpportunities(opps);
+   }
+  }else{
+   const [enrolRows,payRows]=await Promise.all([
+    dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status,cohorts(id,name,programme_id)&learner_id=eq."+uid,current),
+    dbRequest<Payment[]>("payments?select=id,learner_id,enrolment_id,amount_nad,payment_reference,proof_path,status,created_at&learner_id=eq."+uid+"&order=created_at.desc",current)
+   ]);
+   setEnrolments(enrolRows);setPayments(payRows);
+   const moduleIds=moduleRows.map(x=>x.id);
+   const lessonRows=moduleIds.length?await dbRequest<Lesson[]>("lessons?select=id,module_id,title,summary,resource_path,resource_type,sequence&module_id=in.("+moduleIds.join(",")+")&is_published=eq.true&order=sequence.asc",current):[];
+   setLessons(lessonRows);
+   const progressRows=await dbRequest<Progress[]>("lesson_progress?select=id,lesson_id,completed_at&learner_id=eq."+uid,current);
+   setProgress(progressRows);
+   const testRows=await dbRequest<Assessment[]>("assessments?select=id,module_id,title,instructions,total_points,pass_mark,status&status=eq.published",current);
+   setAssessments(testRows);
+  }
  }
- useEffect(()=>{let ok=true;validSession().then(async s=>{if(ok&&s){setSession(s);try{await load(s)}catch(e){if(ok)setError(e instanceof Error?e.message:"Workspace load failed.")}}});return()=>{ok=false}},[]);
- async function auth(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{
-  if(mode==="signup"){const r=await signUp(email.trim(),password,fullName.trim());if(r.access_token){const s=readSession();setSession(s);if(s)await load(s);setNotice("Account created. Your learner workspace is ready.")}else{setNotice("Account created. Verify your email, then sign in.");setMode("login")}}
-  else{const s=await signIn(email.trim(),password);setSession(s);await load(s);setNotice("Signed in successfully.")}
- }catch(e){setError(e instanceof Error?e.message:"Authentication failed.")}finally{setBusy(false)}}
- async function apply(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{
-  await dbRequest("applications",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({full_name:applicant.full_name.trim(),email:applicant.email.trim(),phone:applicant.phone.trim()||null,town:applicant.town.trim()||null,motivation:applicant.motivation.trim()||null,applicant_user_id:session?.user.id||null,programme_id:programmes[0]?.id||null})});
-  setApplicationSent(true);setNotice("Application submitted to Dariva for review.");setApplicant({full_name:"",email:"",phone:"",town:"",motivation:""});
- }catch(e){setError(e instanceof Error?e.message:"Application could not be submitted.")}finally{setBusy(false)}}
- async function update(id:string,status:string){if(!session)return;setBusy(true);try{await dbRequest("applications?id=eq."+id,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()})});await load(session)}catch(e){setError(e instanceof Error?e.message:"Update failed.")}finally{setBusy(false)}}
- const admin=roles.includes("admin"),coach=roles.includes("coach");
- return <main className="dariva-portal-page">
-  <header className="dariva-portal-header"><a href="/review" className="dariva-portal-brand"><img src="/dariva-logo.svg" alt="Dariva.co"/><span>PURPOSE · PEOPLE · PLANET</span></a><nav><a href="/review">Website</a><a href="#apply">Apply</a>{session&&<button onClick={async()=>{await signOut();setSession(null);setRoles([]);setNotice("Signed out.")}}>Sign out</button>}</nav></header>
-  <section className="dariva-portal-hero"><div><span className="dariva-portal-eyebrow">DARIVA DIGITAL LEARNING HUB</span><h1>Learning that strengthens <em>people and communities.</em></h1><p>Access your programme, follow your learning pathway and connect with the Dariva team.</p></div><div className="dariva-portal-hero-mark">D<span>LEARN · GROW · LEAD</span></div></section>
-  {error&&<div className="dariva-portal-alert error">{error}</div>}{notice&&<div className="dariva-portal-alert">{notice}</div>}
-  {!session?<section className="dariva-portal-grid">
-   <div className="dariva-portal-card"><div className="dariva-portal-eyebrow">YOUR ACCOUNT</div><h2>{mode==="login"?"Welcome back.":"Create your learner account."}</h2><p>Secure access to the Dariva learning space.</p><div className="dariva-portal-switch"><button className={mode==="login"?"selected":""} onClick={()=>setMode("login")}>Sign in</button><button className={mode==="signup"?"selected":""} onClick={()=>setMode("signup")}>Create account</button></div><form className="dariva-portal-form" onSubmit={auth}>{mode==="signup"&&<label>Full name<input required value={fullName} onChange={e=>setFullName(e.target.value)}/></label>}<label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="dariva-portal-primary" disabled={busy}>{busy?"Please wait…":mode==="login"?"Sign in securely":"Create account"}</button></form><small>New accounts receive learner access only. Enrolment, coach and admin permissions are assigned separately by Dariva.</small></div>
-   <div className="dariva-portal-card"><div className="dariva-portal-eyebrow">THE THREE-MONTH PATHWAY</div><h2>Develop the person. Equip the coach. Develop the leader.</h2><div className="dariva-portal-path">{["Mental Wellness & Personal Growth","Basic Counselling Skills","Leadership & Integrity"].map((v,i)=><div key={v}><b>0{i+1}</b><span><strong>{v}</strong><small>{["Self-awareness, emotional regulation and resilience.","Listening, empathy, boundaries and referral awareness.","Communication, accountability and community leadership."][i]}</small></span></div>)}</div><p className="dariva-portal-boundary">Dariva provides education and non-clinical coaching. Programme graduates are not represented as psychologists or professional counsellors.</p></div>
-  </section>:<section className="dariva-portal-workspace"><div className="dariva-portal-welcome"><div><div className="dariva-portal-eyebrow">{admin?"ADMINISTRATION":coach?"COACH WORKSPACE":"LEARNER WORKSPACE"}</div><h2>Welcome{session.user.user_metadata?.full_name?" "+String(session.user.user_metadata.full_name):""}.</h2><p>{session.user.email} · {roles.join(", ")||"No role assigned"}</p></div><span className="dariva-portal-status">SIGNED IN</span></div>
-   {admin?<div className="dariva-portal-card"><div className="dariva-portal-eyebrow">APPLICATION MANAGEMENT</div><h2>Applicant pipeline</h2><div className="dariva-portal-table-wrap"><table className="dariva-portal-table"><thead><tr><th>Applicant</th><th>Town</th><th>Date</th><th>Status</th><th>Review</th></tr></thead><tbody>{applications.map(a=><tr key={a.id}><td><strong>{a.full_name}</strong><small>{a.email}</small></td><td>{a.town||"—"}</td><td>{new Date(a.created_at).toLocaleDateString()}</td><td>{a.status}</td><td><select value={a.status} disabled={busy} onChange={e=>update(a.id,e.target.value)}><option value="received">Received</option><option value="reviewing">Reviewing</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="rejected">Rejected</option></select></td></tr>)}{!applications.length&&<tr><td colSpan={5}>No applications yet.</td></tr>}</tbody></table></div></div>
-   :<div className="dariva-portal-grid"><div className="dariva-portal-card"><div className="dariva-portal-eyebrow">PROGRAMME LIBRARY</div><h2>Learning pathway</h2>{programmes.map(p=><div className="dariva-portal-programme" key={p.id}><strong>{p.title}</strong><p>{p.summary}</p><small>{"Programme fee: N$"+Number(p.fee_nad).toLocaleString("en-NA")}</small></div>)}<div className="dariva-portal-path">{modules.map(m=><div key={m.id}><b>0{m.sequence}</b><span><strong>{m.title}</strong><small>{m.description}</small></span></div>)}</div></div><div className="dariva-portal-card"><div className="dariva-portal-eyebrow">{coach?"COACHING SCOPE":"LEARNING SUPPORT"}</div><h2>{coach?"Support learners responsibly.":"Your next step starts here."}</h2><p>{coach?"Coach access is limited to assigned cohorts. Maintain boundaries and refer needs beyond programme scope to qualified services.":"Your enrolment and course materials appear here after Dariva reviews your application, verifies payment and activates your place."}</p>{["Application review","Enrolment activation","Learning and assessment"].map((v,i)=><div className="dariva-portal-empty" key={v}><span>0{i+1}</span><strong>{v}</strong><small>{["Dariva reviews your application and contacts you.","After approval and payment verification, access is activated.","Lessons, submissions, feedback and certificates are linked to your account."][i]}</small></div>)}</div></div>}
-  </section>}
-  <section className="dariva-portal-apply" id="apply"><div><div className="dariva-portal-eyebrow">START YOUR JOURNEY</div><h2>Apply for the programme.</h2><p>Submit an application for review. Dariva will contact you about cohorts, eligibility and verified payment arrangements.</p></div><form className="dariva-portal-form" onSubmit={apply}><label>Full name<input required value={applicant.full_name} onChange={e=>setApplicant({...applicant,full_name:e.target.value})}/></label><label>Email address<input required type="email" value={applicant.email} onChange={e=>setApplicant({...applicant,email:e.target.value})}/></label><div className="dariva-portal-form-row"><label>Phone<input value={applicant.phone} onChange={e=>setApplicant({...applicant,phone:e.target.value})}/></label><label>Town / Region<input value={applicant.town} onChange={e=>setApplicant({...applicant,town:e.target.value})}/></label></div><label>Why are you interested?<textarea rows={4} value={applicant.motivation} onChange={e=>setApplicant({...applicant,motivation:e.target.value})}/></label><label className="dariva-portal-consent"><input type="checkbox" required/> I consent to Dariva using these details to review and respond to my application.</label><button className="dariva-portal-primary" disabled={busy||applicationSent}>{busy?"Submitting…":applicationSent?"Application submitted":"Submit application"}</button><small>Do not include private medical details or crisis disclosures. This is a training programme, not a clinical service.</small></form></section>
-  <footer className="dariva-portal-footer">DARIVA.CO · PURPOSE · PEOPLE · PLANET <a href="mailto:dariva.co001@gmail.com">Contact Dariva</a></footer>
+ useEffect(()=>{let mounted=true;validSession().then(async current=>{if(!mounted)return;if(current){setSession(current);try{await loadWorkspace(current)}catch(e){setError(e instanceof Error?e.message:"Could not load your workspace.")}}setLoading(false)}).catch(()=>{if(mounted)setLoading(false)});return()=>{mounted=false}},[]);
+
+ async function authSubmit(e:FormEvent){
+  e.preventDefault();setBusy(true);setError("");setNotice("");
+  try{
+   if(authMode==="signup"){
+    const created=await signUp(email.trim(),password,fullName.trim());
+    if(created.access_token){const current=readSession();setSession(current);if(current)await loadWorkspace(current);setNotice("Your account is ready.")}
+    else{setAuthMode("login");setNotice("Account created. Verify your email, then sign in.")}
+   }else{
+    const current=await signIn(email.trim(),password);setSession(current);await loadWorkspace(current);setNotice("Signed in successfully.");
+   }
+  }catch(e){setError(e instanceof Error?e.message:"Authentication failed.")}finally{setBusy(false)}
+ }
+ async function resetSubmit(e:FormEvent){
+  e.preventDefault();setBusy(true);setError("");setNotice("");
+  try{await requestPasswordReset(resetEmail.trim());setNotice("Password reset instructions have been sent if an account exists.");setAuthMode("login")}
+  catch(e){setError(e instanceof Error?e.message:"Password reset could not be requested.")}finally{setBusy(false)}
+ }
+ async function logout(){await signOut();setSession(null);setRoles([]);setProfile(null);setActiveTab("overview");setNotice("You have signed out.")}
+ async function reload(){if(session)await loadWorkspace(session)}
+ async function insertRow(path:string,body:unknown,message:string,headers:Record<string,string>={}){
+  if(!session)return;setBusy(true);setError("");setNotice("");
+  try{await dbRequest(path,session,{method:"POST",headers:{Prefer:"return=minimal",...headers},body:JSON.stringify(body)});await reload();setNotice(message)}
+  catch(e){setError(e instanceof Error?e.message:"The item could not be saved.")}finally{setBusy(false)}
+ }
+ async function updateRow(path:string,body:unknown,message:string){
+  if(!session)return;setBusy(true);setError("");setNotice("");
+  try{await dbRequest(path,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});await reload();setNotice(message)}
+  catch(e){setError(e instanceof Error?e.message:"The update could not be saved.")}finally{setBusy(false)}
+ }
+ async function createCohort(e:FormEvent){
+  e.preventDefault();await insertRow("cohorts",{programme_id:cohortForm.programme_id,name:cohortForm.name.trim(),starts_on:cohortForm.starts_on||null,ends_on:cohortForm.ends_on||null,capacity:Number(cohortForm.capacity),is_open:true},"Cohort created.");
+ }
+ async function uploadLesson(e:FormEvent){
+  e.preventDefault();if(!session||!lessonFile){setError("Choose the approved course file first.");return}
+  setBusy(true);setError("");setNotice("");
+  try{
+   const safe=lessonFile.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=lessonForm.module_id+"/"+Date.now()+"-"+safe;
+   await uploadStorageFile("course-materials",path,lessonFile,session);
+   await dbRequest("lessons",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({module_id:lessonForm.module_id,title:lessonForm.title.trim(),summary:lessonForm.summary.trim()||null,resource_path:path,resource_type:lessonForm.resource_type,sequence:1,is_published:true})});
+   setLessonFile(null);setLessonForm(x=>({...x,title:"",summary:""}));await reload();setNotice("Lesson and private course resource uploaded.");
+  }catch(e){setError(e instanceof Error?e.message:"The course resource upload failed.")}finally{setBusy(false)}
+ }
+ async function createNews(e:FormEvent){
+  e.preventDefault();const title=newsForm.title.trim(),safe=slug(title);
+  if(!safe){setError("Enter a valid title.");return}
+  await insertRow("news_posts",{title,slug:safe+"-"+Date.now().toString().slice(-4),excerpt:newsForm.excerpt.trim()||null,body_markdown:newsForm.body_markdown.trim(),category:newsForm.category,status:"draft"},"News draft created.");
+  setNewsForm({title:"",category:"update",excerpt:"",body_markdown:""});
+ }
+ async function inviteMember(e:FormEvent){
+  e.preventDefault();if(!session)return;setBusy(true);setError("");setNotice("");
+  try{
+   const result=await invokeEdgeFunction<{invited:boolean;email:string;role:string;email_sent?:boolean;error?:string}>("invite-team-member",session,inviteForm);
+   setNotice(result.email_sent===false?result.error||"Invitation recorded.": "Team access granted or invited for "+result.email+".");
+   setInviteForm({email:"",role:"admin"});await reload();
+  }catch(e){setError(e instanceof Error?e.message:"The invitation could not be sent.")}finally{setBusy(false)}
+ }
+ async function sendDigest(){
+  if(!session)return;setBusy(true);setError("");setNotice("");
+  try{const result=await invokeEdgeFunction<{sent:boolean;count:number;message?:string}>("deliver-notifications",session,{});
+   setNotice(result.sent?"Activity spreadsheet emailed to the Dariva administrator with "+result.count+" item(s).":result.message||"No queued notifications.");
+   await reload();
+  }catch(e){setError(e instanceof Error?e.message:"Email delivery is not configured or the report could not be sent.")}finally{setBusy(false)}
+ }
+ async function changeApp(a:Application,status:string){await updateRow("applications?id=eq."+a.id,{status,reviewed_by:session?.user.id,reviewed_at:new Date().toISOString()},"Application updated.")}
+ async function changePayment(p:Payment,status:string){await updateRow("payments?id=eq."+p.id,{status,verified_by:session?.user.id,verified_at:status==="verified"?new Date().toISOString():null},"Payment status updated. Verified linked payments activate the enrolment.")}
+ async function changeOpportunity(o:Opportunity,status:string){await updateRow("opportunities?id=eq."+o.id,{status,reviewed_by:session?.user.id,reviewed_at:new Date().toISOString()},"Opportunity listing updated.")}
+ async function verifyOrganisation(o:Organisation){await updateRow("partner_organisations?id=eq."+o.id,{status:"approved",verified_by:session?.user.id,verified_at:new Date().toISOString()},"Partner organisation verified.")}
+ function roleNames(uid:string){return userRoles.filter(x=>x.user_id===uid).map(x=>x.role).join(", ")||"learner"}
+ function profileName(uid:string){const p=profiles.find(x=>x.id===uid);return p?.full_name||p?.email||uid.slice(0,8)}
+ function exportCSV(){
+  const csv=[["Name","Email","Phone","Town","Programme","Status","Received"],...applications.map(a=>[a.full_name,a.email,a.phone||"",a.town||"",programmes.find(p=>p.id===a.programme_id)?.title||"",a.status,a.created_at])].map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="dariva-applications-2027.csv";a.click();URL.revokeObjectURL(url);
+ }
+ async function submitPayment(e:FormEvent){
+  e.preventDefault();if(!session||!paymentProof){setError("Choose a proof-of-payment file.");return}
+  setBusy(true);setError("");setNotice("");
+  try{
+   const safe=paymentProof.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=session.user.id+"/"+Date.now()+"-"+safe;
+   await uploadStorageFile("payment-proofs",path,paymentProof,session);
+   await dbRequest("payments",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({learner_id:session.user.id,enrolment_id:paymentForm.enrolment_id||null,amount_nad:Number(paymentForm.amount),payment_reference:paymentForm.reference.trim()||null,proof_path:path,status:"pending"})});
+   setPaymentProof(null);await reload();setNotice("Payment proof submitted for manual verification.");
+  }catch(e){setError(e instanceof Error?e.message:"Payment proof could not be saved.")}finally{setBusy(false)}
+ }
+ async function downloadResource(path:string){
+  if(!session)return;setBusy(true);setError("");
+  try{
+   const pathPart=path.split("/").map(encodeURIComponent).join("/");
+   const response=await fetch("https://wahsvincorrcilbpngpn.supabase.co/storage/v1/object/authenticated/course-materials/"+pathPart,{headers:{apikey:"sb_publishable_mR0TD8jVKeDC1l8NxD_aPg_fo1z9ka7",Authorization:"Bearer "+session.access_token}});
+   if(!response.ok)throw new Error("This resource is not available to your account.");
+   const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=path.split("/").pop()||"dariva-resource";a.click();URL.revokeObjectURL(url);
+  }catch(e){setError(e instanceof Error?e.message:"Could not download this resource.")}finally{setBusy(false)}
+ }
+ async function markComplete(lesson:Lesson){
+  if(!session)return;setBusy(true);setError("");
+  try{await dbRequest("lesson_progress?on_conflict=learner_id,lesson_id",session,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner_id:session.user.id,lesson_id:lesson.id,completed_at:new Date().toISOString(),last_opened_at:new Date().toISOString()})});await reload();setNotice("Lesson completion saved.")}
+  catch(e){setError(e instanceof Error?e.message:"Progress could not be saved.")}finally{setBusy(false)}
+ }
+ async function addOrganisation(e:FormEvent){
+  e.preventDefault();await insertRow("partner_organisations",{...organisationForm,owner_user_id:session?.user.id,status:"pending",registration_number:null,contact_phone:organisationForm.contact_phone||null,website_url:organisationForm.website_url||null,description:organisationForm.description||null},"Partner organisation submitted for review.");
+  setOrganisationForm({name:"",organisation_type:"employer",contact_name:"",contact_email:"",contact_phone:"",website_url:"",description:""});
+ }
+ async function addOpportunity(e:FormEvent){
+  e.preventDefault();const slugValue=slug(opportunityForm.title)+"-"+Date.now().toString().slice(-5);
+  await insertRow("opportunities",{organisation_id:opportunityForm.organisation_id,title:opportunityForm.title.trim(),slug:slugValue,opportunity_type:opportunityForm.opportunity_type,summary:opportunityForm.summary.trim(),description:opportunityForm.description.trim(),location:opportunityForm.location||null,region:opportunityForm.region||null,closes_at:opportunityForm.closes_at||null,skills:opportunityForm.skills.split(",").map(s=>s.trim()).filter(Boolean),created_by:session?.user.id,status:"pending_review"},"Opportunity submitted for Dariva review.");
+ }
+ async function saveSettings(e:FormEvent){
+  e.preventDefault();if(!session)return;setBusy(true);setError("");setNotice("");
+  try{
+   await dbRequest("site_settings?on_conflict=key",session,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key:"payment_instructions",value:{instructions:paymentText},is_public:false,updated_by:session.user.id})});
+   await reload();setNotice("Payment instructions saved privately. Publish only after verifying the details.");
+  }catch(e){setError(e instanceof Error?e.message:"Settings could not be saved.")}finally{setBusy(false)}
+ }
+
+ const pendingApps=applications.filter(a=>a.status==="received"||a.status==="reviewing").length;
+ const pendingPayments=payments.filter(p=>p.status==="pending").length;
+ const activeLearners=new Set(enrolments.filter(e=>e.status==="active").map(e=>e.learner_id)).size;
+ const filteredApps=useMemo(()=>applications.filter(a=>[a.full_name,a.email,a.town,a.status].join(" ").toLowerCase().includes(search.toLowerCase())),[applications,search]);
+ const activeTabLabel=tabs.find(t=>t.id===activeTab)?.label||"Overview";
+ const roleText=isSuper?"Super administrator":isAdmin?"Administrator":isCoach?"Coach":isPartner?"Partner":"Learner";
+
+ if(loading)return <main className="dp-loading"><div className="dp-spinner"/><span>Opening the Dariva workspace…</span></main>;
+
+ if(!session)return <main className="dp-auth-page">
+  <header className="dp-auth-head"><a href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/></a><a href="/">Back to website <ArrowRight size={15}/></a></header>
+  <section className="dp-auth-layout"><div className="dp-auth-story"><div className="dp-auth-water"/><span className="dp-kicker">DARIVA DIGITAL PLATFORM</span><h1>Where people grow, <em>communities move forward.</em></h1><p>A connected space for learning, community coaching, opportunities and accountable programme delivery.</p><div className="dp-auth-points"><span><BookOpen size={17}/> Learn at your pace</span><span><ShieldCheck size={17}/> Protected account access</span><span><BriefcaseBusiness size={17}/> Discover opportunities</span></div></div>
+   <div className="dp-auth-card"><div className="dp-auth-brand"><img src="/dariva-logo.svg" alt="Dariva.co"/><span>PURPOSE · PEOPLE · PLANET</span></div>
+    {authMode==="reset"?<><span className="dp-kicker">ACCOUNT RECOVERY</span><h2>Reset your password.</h2><p>Enter your account email address.</p><form className="dp-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError("");setNotice("");try{await requestPasswordReset(resetEmail.trim());setNotice("Password reset instructions have been sent if this account exists.");setAuthMode("login")}catch(e){setError(e instanceof Error?e.message:"Reset request failed.")}finally{setBusy(false)}}}><label>Email address<input required type="email" value={resetEmail} onChange={e=>setResetEmail(e.target.value)}/></label><button className="dp-primary" disabled={busy}>Send reset instructions</button></form><button className="dp-text" onClick={()=>setAuthMode("login")}>Back to sign in</button></>
+    :<><span className="dp-kicker">{authMode==="login"?"MEMBER ACCESS":"JOIN DARIVA"}</span><h2>{authMode==="login"?"Welcome back.":"Create your learner account."}</h2><p>{authMode==="login"?"Sign in to continue to your Dariva workspace.":"New accounts begin with learner access. Staff permissions are granted separately by Dariva."}</p><div className="dp-auth-tabs"><button className={authMode==="login"?"active":""} onClick={()=>{setAuthMode("login");setError("");}}>Sign in</button><button className={authMode==="signup"?"active":""} onClick={()=>{setAuthMode("signup");setError("");}}>Create account</button></div>
+     {error&&<div className="dp-alert error"><AlertCircle size={15}/>{error}</div>}{notice&&<div className="dp-alert">{notice}</div>}
+     <form className="dp-form" onSubmit={authSubmit}>{authMode==="signup"&&<label>Full name<input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)}/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input required type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="dp-primary" disabled={busy}>{busy?"Please wait…":authMode==="login"?"Sign in securely":"Create learner account"}</button></form>
+     {authMode==="login"&&<button className="dp-text" onClick={()=>{setAuthMode("reset");setResetEmail(email);setError("");}}>Forgot password?</button>}</>}
+    <small>Never share your password or verification code. Dariva staff will never ask for your login credentials.</small>
+   </div></section><footer className="dp-auth-footer">© 2027 Dariva Community Counselling · Namibia · <a href="mailto:dariva.co001@gmail.com">Contact support</a></footer>
+ </main>;
+
+ return <main className="dp-app">
+  <aside className={"dp-sidebar "+(drawer?"show":"")}><a className="dp-brand" href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/><small>LEARNING & OPPORTUNITY HUB</small></a>
+   <div className="dp-user"><span>{displayName.slice(0,1).toUpperCase()}</span><div><b>{displayName}</b><small>{roleText}</small></div></div>
+   <span className="dp-nav-label">WORKSPACE</span><nav>{visibleTabs.map(item=>{const Icon=item.icon;return <button key={item.id} className={activeTab===item.id?"active":""} onClick={()=>{setActiveTab(item.id);setDrawer(false);setError("");}}><Icon size={17}/><span>{item.label}</span>{item.id==="applications"&&pendingApps>0&&<i>{pendingApps}</i>}</button>})}</nav>
+   <div className="dp-sidebar-bottom"><a href="/">View public website <ArrowRight size={14}/></a><button onClick={logout}><LogOut size={15}/> Sign out</button><small>SECURE DARIVA PLATFORM · 2027</small></div>
+  </aside>
+  {drawer&&<button className="dp-scrim" onClick={()=>setDrawer(false)} aria-label="Close navigation"/>}
+  <section className="dp-main"><header className="dp-topbar"><button className="dp-menu" onClick={()=>setDrawer(!drawer)} aria-label="Toggle navigation"><Menu/></button><div><span className="dp-kicker">DARIVA DIGITAL PLATFORM</span><b>{activeTabLabel}</b></div><div className="dp-top-right"><span><ShieldCheck size={14}/> Secure session</span><button onClick={()=>setActiveTab("settings")}>{displayName.slice(0,1).toUpperCase()}</button></div></header>
+   <div className="dp-content">
+    {error&&<div className="dp-alert error" role="alert"><AlertCircle size={15}/>{error}<button onClick={()=>setError("")}>Dismiss</button></div>}{notice&&<div className="dp-alert" role="status"><Check size={15}/>{notice}<button onClick={()=>setNotice("")}>Dismiss</button></div>}
+    {activeTab==="overview"&&<section className="dp-view"><div className="dp-welcome"><div><span className="dp-kicker">YOUR DARIVA WORKSPACE</span><h1>Welcome, {displayName.split(" ")[0]}.</h1><p>{isAdmin?"Here is the current operating picture for Dariva.":isCoach?"Your assigned cohorts and learner support at a glance.":isPartner?"Manage your organisation and opportunity listings.":"Your learning, progress and next steps in one place."}</p></div><span className="dp-today">{new Date().toLocaleDateString("en-NA",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</span></div>
+     <div className="dp-stats">{isAdmin?<><article><span>APPLICATIONS</span><b>{applications.length}</b><small>{pendingApps} awaiting review</small></article><article><span>ACTIVE LEARNERS</span><b>{activeLearners}</b><small>Activated enrolments</small></article><article><span>PAYMENTS TO VERIFY</span><b>{pendingPayments}</b><small>Awaiting manual review</small></article><article><span>PUBLISHED OPPORTUNITIES</span><b>{opportunities.filter(o=>o.status==="published").length}</b><small>{opportunities.filter(o=>o.status==="pending_review").length} awaiting approval</small></article></>:<><article><span>MY ENROLMENTS</span><b>{enrolments.length}</b><small>{enrolments.filter(e=>e.status==="active").length} active</small></article><article><span>AVAILABLE LESSONS</span><b>{lessons.length}</b><small>Published learning resources</small></article><article><span>LESSONS COMPLETED</span><b>{progress.filter(p=>p.completed_at).length}</b><small>Progress tracked</small></article><article><span>PAYMENT STATUS</span><b>{payments.some(p=>p.status==="pending")?"Pending":payments.some(p=>p.status==="verified")?"Verified":"—"}</b><small>Dariva confirms access</small></article></>}</div>
+     <div className="dp-overview-grid"><section className="dp-panel"><div className="dp-panel-head"><div><span className="dp-kicker">{isAdmin?"OPERATIONS":"YOUR NEXT STEP"}</span><h2>{isAdmin?"Needs attention":"Your pathway"}</h2></div><button className="dp-link" onClick={()=>setActiveTab(isAdmin?"applications":"learning")}>Open <ArrowRight size={14}/></button></div>
+      {isAdmin?<div className="dp-actions"><button onClick={()=>setActiveTab("applications")}><ClipboardList/><span><b>Review applications</b><small>{pendingApps} awaiting a decision</small></span><ArrowRight/></button><button onClick={()=>setActiveTab("payments")}><Wallet/><span><b>Verify payments</b><small>{pendingPayments} pending receipt(s)</small></span><ArrowRight/></button><button onClick={()=>setActiveTab("opportunities")}><BriefcaseBusiness/><span><b>Review opportunities</b><small>{opportunities.filter(o=>o.status==="pending_review").length} awaiting approval</small></span><ArrowRight/></button></div>:<div className="dp-actions"><button onClick={()=>setActiveTab("learning")}><BookOpen/><span><b>Continue learning</b><small>Open lessons and resources</small></span><ArrowRight/></button><button onClick={()=>setActiveTab("payments")}><Wallet/><span><b>Payment status</b><small>Submit proof for verification</small></span><ArrowRight/></button><button onClick={()=>setActiveTab("opportunities")}><BriefcaseBusiness/><span><b>Explore opportunities</b><small>Work, experience and mentorship</small></span><ArrowRight/></button></div>}
+     </section><section className="dp-brand-card"><span className="dp-kicker">PURPOSE · PEOPLE · PLANET</span><h2>Progress people can see, support and measure.</h2><p>One connected journey for learning, community coaching and practical opportunity.</p><a href="/opportunities">Explore the opportunity network <ArrowRight size={14}/></a></section></div>
+     {isAdmin&&<section className="dp-panel"><div className="dp-panel-head"><div><span className="dp-kicker">LATEST INTAKE</span><h2>Recent applications</h2></div><button className="dp-link" onClick={()=>setActiveTab("applications")}>All applications <ArrowRight size={14}/></button></div><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Applicant</th><th>Town</th><th>Received</th><th>Status</th></tr></thead><tbody>{applications.slice(0,6).map(a=><tr key={a.id}><td><b>{a.full_name}</b><small>{a.email}</small></td><td>{a.town||"—"}</td><td>{dateText(a.created_at)}</td><td><span className={"dp-status "+a.status}>{a.status}</span></td></tr>)}{!applications.length&&<tr><td colSpan={4}>No applications received yet.</td></tr>}</tbody></table></div></section>}
+    </section>}
+
+    {activeTab==="applications"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">LEARNER INTAKE</span><h1>Applications</h1><p>Review applicants, decide on next steps and keep a clear decision record.</p></div><button className="dp-secondary" onClick={exportCSV}><FileSpreadsheet size={15}/> Export CSV</button></div><section className="dp-panel"><div className="dp-tools"><label><Search size={15}/><input placeholder="Search name, email, town or status…" value={search} onChange={e=>setSearch(e.target.value)}/></label><span>{filteredApps.length} record(s)</span></div><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Applicant</th><th>Contact</th><th>Town</th><th>Received</th><th>Status</th><th>Decision</th></tr></thead><tbody>{filteredApps.map(a=><tr key={a.id}><td><b>{a.full_name}</b><small>{programmes.find(p=>p.id===a.programme_id)?.title||"Programme enquiry"}</small></td><td>{a.email}<small>{a.phone||"No phone supplied"}</small></td><td>{a.town||"—"}</td><td>{dateText(a.created_at)}</td><td><span className={"dp-status "+a.status}>{a.status}</span></td><td><select disabled={busy} value={a.status} onChange={e=>changeApp(a,e.target.value)}>{statusOptions.map(s=><option key={s}>{s}</option>)}</select></td></tr>)}{!filteredApps.length&&<tr><td colSpan={6}>No records match this search.</td></tr>}</tbody></table></div></section></section>}
+
+    {activeTab==="learners"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">{isCoach?"COACH WORKSPACE":"LEARNER RECORDS"}</span><h1>{isCoach?"Assigned cohorts":"Learners & enrolments"}</h1><p>{isCoach?"Access is limited to cohorts assigned by Dariva.":"View learner account details and current enrolment status."}</p></div></div><section className="dp-panel"><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Learner</th><th>Email</th><th>Roles</th><th>Enrolment status</th></tr></thead><tbody>{profiles.map(p=><tr key={p.id}><td><b>{p.full_name||"Learner"}</b><small>{p.town||"Town not supplied"}</small></td><td>{p.email||"—"}</td><td>{userRoles.filter(x=>x.user_id===p.id).map(x=>x.role).join(", ")||"learner"}</td><td>{enrolments.filter(e=>e.learner_id===p.id).map(e=>e.status).join(", ")||"Not enrolled"}</td></tr>)}{!profiles.length&&<tr><td colSpan={4}>No learner profiles are available to this account.</td></tr>}</tbody></table></div></section></section>}
+
+    {activeTab==="learning"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">LEARNING MANAGEMENT</span><h1>Learning & course content</h1><p>Published learning resources are visible to learners with an active enrolment in the relevant programme.</p></div></div>
+     {isAdmin&&<div className="dp-two-panel"><section className="dp-panel"><h2>Create a module</h2><form className="dp-form" onSubmit={e=>{e.preventDefault();insertRow("modules",{programme_id:moduleForm.programme_id,title:lessonForm.title.trim(),description:null,sequence:modules.filter(m=>m.programme_id===moduleForm.programme_id).length+1,is_published:false},"Draft module created.");}}><label>Programme<select value={moduleForm.programme_id} onChange={e=>setModuleForm({...moduleForm,programme_id:e.target.value})}>{programmes.map(p=><option value={p.id} key={p.id}>{p.title}</option>)}</select></label><label>Choose module name from source plan<input required value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></label><button className="dp-primary" disabled={busy}><Plus size={15}/> Add module draft</button></form></section>
+      <section className="dp-panel"><h2>Upload a lesson resource</h2><form className="dp-form" onSubmit={uploadLesson}><label>Module<select value={lessonForm.module_id} onChange={e=>setLessonForm({...lessonForm,module_id:e.target.value})}>{modules.map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select></label><label>Lesson / presentation title<input required value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></label><label>Summary<input value={lessonForm.summary} onChange={e=>setLessonForm({...lessonForm,summary:e.target.value})}/></label><label>Resource type<select value={lessonForm.resource_type} onChange={e=>setLessonForm({...lessonForm,resource_type:e.target.value})}><option value="pdf">PDF</option><option value="slide">PowerPoint / slides</option><option value="video">Video</option><option value="document">Document</option></select></label><label>File<input type="file" required accept=".pdf,.ppt,.pptx,.doc,.docx,.mp4,.webm" onChange={e=>setLessonFile(e.target.files?.[0]||null)}/></label><button className="dp-primary" disabled={busy||!lessonFile}><Upload size={15}/> Upload securely</button></form></section></div>}
+     <section className="dp-panel"><div className="dp-panel-head"><div><span className="dp-kicker">THREE-MONTH PATHWAY</span><h2>Modules and lessons</h2></div><span>{modules.length} module(s)</span></div><div className="dp-module-grid">{modules.map(m=><article className="dp-module-card" key={m.id}><span>MODULE {String(m.sequence).padStart(2,"0")}</span><h3>{m.title}</h3><p>{m.description}</p><small>{lessons.filter(l=>l.module_id===m.id).length} lesson(s) available in this account view</small></article>)}</div><div className="dp-lesson-list">{lessons.map(l=>{const done=progress.some(p=>p.lesson_id===l.id&&p.completed_at);return <div key={l.id}><span className="dp-lesson-index">{String(l.sequence).padStart(2,"0")}</span><span><b>{l.title}</b><small>{l.summary||l.resource_type||"Learning resource"}</small></span>{l.resource_path&&<button className="dp-secondary" onClick={()=>downloadResource(l.resource_path!)}><ArrowDownToLine size={14}/> Open</button>}{!isAdmin&&<button className={"dp-complete "+(done?"done":"")} disabled={busy} onClick={()=>markComplete(l)}>{done?<Check size={13}/>:<Check size={13}/>} {done?"Completed":"Mark complete"}</button>}</div>})}</div>{!lessons.length&&<div className="dp-empty"><BookOpen size={28}/><b>No published course resources yet.</b><p>Sheena's prepared PowerPoint and PDF materials must be uploaded and approved before learners can access them.</p></div>}</section>
+    </section>}
+
+    {activeTab==="cohorts"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">PROGRAMME DELIVERY</span><h1>Cohorts</h1><p>Set intake dates, capacity and delivery status for each programme.</p></div></div>{isAdmin&&<section className="dp-panel"><h2>Create a cohort</h2><form className="dp-form-grid" onSubmit={e=>{e.preventDefault();insertRow("cohorts",{programme_id:cohortForm.programme_id,name:cohortForm.name.trim(),starts_on:cohortForm.starts_on||null,ends_on:cohortForm.ends_on||null,capacity:Number(cohortForm.capacity),is_open:true},"Cohort created.");}}><label>Programme<select value={cohortForm.programme_id} onChange={e=>setCohortForm({...cohortForm,programme_id:e.target.value})}>{programmes.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label><label>Cohort name<input required value={cohortForm.name} onChange={e=>setCohortForm({...cohortForm,name:e.target.value})}/></label><label>Start date<input type="date" value={cohortForm.starts_on} onChange={e=>setCohortForm({...cohortForm,starts_on:e.target.value})}/></label><label>End date<input type="date" value={cohortForm.ends_on} onChange={e=>setCohortForm({...cohortForm,ends_on:e.target.value})}/></label><label>Capacity<input type="number" min="1" max="100" value={cohortForm.capacity} onChange={e=>setCohortForm({...cohortForm,capacity:e.target.value})}/></label><button className="dp-primary" disabled={busy}><Plus size={14}/> Create cohort</button></form></section>}<section className="dp-panel"><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Name</th><th>Programme</th><th>Dates</th><th>Capacity</th><th>Enrolled</th><th>Status</th></tr></thead><tbody>{cohorts.map(c=><tr key={c.id}><td><b>{c.name}</b></td><td>{programmes.find(p=>p.id===c.programme_id)?.title||"—"}</td><td>{dateText(c.starts_on)} – {dateText(c.ends_on)}</td><td>{c.capacity}</td><td>{enrolments.filter(e=>e.cohort_id===c.id).length}</td><td>{c.is_open?"Open":"Closed"}</td></tr>)}{!cohorts.length&&<tr><td colSpan={6}>No cohorts yet.</td></tr>}</tbody></table></div></section></section>}
+
+    {activeTab==="payments"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">PAYMENT RECONCILIATION</span><h1>Payments</h1><p>Direct EFT or e-wallet payments are verified manually by Dariva before access is activated.</p></div></div>
+     {!isAdmin&&<section className="dp-panel"><h2>Submit proof of payment</h2><form className="dp-form" onSubmit={e=>{e.preventDefault();if(!session||!paymentProof){setError("Choose proof of payment first.");return}setBusy(true);const safe=paymentProof.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=session.user.id+"/"+Date.now()+"-"+safe;uploadStorageFile("payment-proofs",path,paymentProof,session).then(()=>dbRequest("payments",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({learner_id:session.user.id,enrolment_id:paymentForm.enrolment_id||null,amount_nad:Number(paymentForm.amount),payment_reference:paymentForm.reference.trim()||null,proof_path:path,status:"pending"})})).then(()=>reload()).then(()=>setNotice("Payment proof submitted for manual verification.")).catch(err=>setError(err instanceof Error?err.message:"Payment proof upload failed.")).finally(()=>setBusy(false))}}><label>Enrolment<select value={paymentForm.enrolment_id} onChange={e=>setPaymentForm({...paymentForm,enrolment_id:e.target.value})}><option value="">Not linked yet</option>{enrolments.map(en=><option key={en.id} value={en.id}>{en.cohorts?.name||en.id} · {en.status}</option>)}</select></label><label>Amount paid (NAD)<input required type="number" min="1" value={paymentForm.amount} onChange={e=>setPaymentForm({...paymentForm,amount:e.target.value})}/></label><label>Payment reference<input value={paymentForm.reference} onChange={e=>setPaymentForm({...paymentForm,reference:e.target.value})}/></label><label>Receipt / proof file<input required type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={e=>setPaymentProof(e.target.files?.[0]||null)}/></label><button className="dp-primary" disabled={busy||!paymentProof}><Upload size={14}/> Submit for verification</button></form><p className="dp-note">Only upload your receipt. Do not upload online banking passwords, PINs or full bank statements.</p></section>}
+     <section className="dp-panel"><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Learner</th><th>Amount</th><th>Reference</th><th>Receipt path</th><th>Received</th><th>Status</th></tr></thead><tbody>{payments.map(p=><tr key={p.id}><td>{profiles.find(x=>x.id===p.learner_id)?.full_name||profileName(p.learner_id)}</td><td>{money(p.amount_nad)}</td><td>{p.payment_reference||"—"}</td><td><small>{p.proof_path||"—"}</small></td><td>{dateText(p.created_at)}</td><td>{isAdmin?<select disabled={busy} value={p.status} onChange={e=>changePayment(p,e.target.value)}><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="refunded">Refunded</option></select>:<span className={"dp-status "+p.status}>{p.status}</span>}</td></tr>)}{!payments.length&&<tr><td colSpan={6}>No payments recorded yet.</td></tr>}</tbody></table></div></section></section>}
+
+    {activeTab==="opportunities"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">YOUTH OPPORTUNITY NETWORK</span><h1>Opportunities</h1><p>Employer and community partner listings are reviewed before becoming public.</p></div><a className="dp-secondary" href="/opportunities">Public listings <ArrowRight size={14}/></a></div>
+     {isPartner&&organisations.length===0&&<section className="dp-panel"><h2>Register your organisation</h2><form className="dp-form-grid" onSubmit={e=>{e.preventDefault();insertRow("partner_organisations",{name:organisationForm.name,organisation_type:organisationForm.organisation_type,contact_name:organisationForm.contact_name,contact_email:organisationForm.contact_email,contact_phone:organisationForm.contact_phone||null,website_url:organisationForm.website_url||null,description:organisationForm.description||null,owner_user_id:session?.user.id,status:"pending"},"Organisation sent for verification.")}}><label>Organisation name<input required value={organisationForm.name} onChange={e=>setOrganisationForm({...organisationForm,name:e.target.value})}/></label><label>Type<select value={organisationForm.organisation_type} onChange={e=>setOrganisationForm({...organisationForm,organisation_type:e.target.value})}><option value="employer">Employer</option><option value="ngo">NGO</option><option value="school">School / training provider</option><option value="government">Government</option><option value="other">Other</option></select></label><label>Contact name<input required value={organisationForm.contact_name} onChange={e=>setOrganisationForm({...organisationForm,contact_name:e.target.value})}/></label><label>Contact email<input required type="email" value={organisationForm.contact_email} onChange={e=>setOrganisationForm({...organisationForm,contact_email:e.target.value})}/></label><button className="dp-primary">Submit for review</button></form></section>}
+     {isAdmin&&<section className="dp-panel"><h2>Partner verification</h2><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Organisation</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead><tbody>{organisations.map(o=><tr key={o.id}><td>{o.name}<small>{o.organisation_type}</small></td><td>{o.contact_email}</td><td>{o.status}</td><td>{o.status!=="approved"&&<button className="dp-secondary" onClick={()=>verifyOrganisation(o)}>Verify partner</button>}</td></tr>)}{!organisations.length&&<tr><td colSpan={4}>No partner applications.</td></tr>}</tbody></table></div></section>}
+     {(isAdmin||isPartner)&&<section className="dp-panel"><h2>Create opportunity listing</h2><form className="dp-form-grid" onSubmit={e=>{e.preventDefault();const value=slug(opportunityForm.title)+"-"+Date.now().toString().slice(-4);insertRow("opportunities",{organisation_id:opportunityForm.organisation_id,title:opportunityForm.title.trim(),slug:value,opportunity_type:opportunityForm.opportunity_type,summary:opportunityForm.summary.trim(),description:opportunityForm.description.trim(),location:opportunityForm.location||null,region:opportunityForm.region||null,closes_at:opportunityForm.closes_at||null,skills:opportunityForm.skills.split(",").map(x=>x.trim()).filter(Boolean),created_by:session?.user.id,status:isAdmin?"pending_review":"pending_review"},"Opportunity sent for moderation.")}}><label>Organisation<select required value={opportunityForm.organisation_id} onChange={e=>setOpportunityForm({...opportunityForm,organisation_id:e.target.value})}><option value="">Choose approved organisation</option>{organisations.filter(o=>o.status==="approved").map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label><label>Title<input required value={opportunityForm.title} onChange={e=>setOpportunityForm({...opportunityForm,title:e.target.value})}/></label><label>Type<select value={opportunityForm.opportunity_type} onChange={e=>setOpportunityForm({...opportunityForm,opportunity_type:e.target.value})}><option value="job">Job</option><option value="internship">Internship</option><option value="volunteer">Volunteering</option><option value="mentorship">Mentorship</option><option value="training">Training</option><option value="entrepreneurship">Entrepreneurship</option></select></label><label>Region<input value={opportunityForm.region} onChange={e=>setOpportunityForm({...opportunityForm,region:e.target.value})}/></label><label>Location<input value={opportunityForm.location} onChange={e=>setOpportunityForm({...opportunityForm,location:e.target.value})}/></label><label>Closing date<input type="date" value={opportunityForm.closes_at} onChange={e=>setOpportunityForm({...opportunityForm,closes_at:e.target.value})}/></label><label className="dp-span-2">Summary<input required value={opportunityForm.summary} onChange={e=>setOpportunityForm({...opportunityForm,summary:e.target.value})}/></label><label className="dp-span-2">Description<textarea required rows={4} value={opportunityForm.description} onChange={e=>setOpportunityForm({...opportunityForm,description:e.target.value})}/></label><label className="dp-span-2">Skills (comma separated)<input value={opportunityForm.skills} onChange={e=>setOpportunityForm({...opportunityForm,skills:e.target.value})}/></label><button className="dp-primary" disabled={busy||!opportunityForm.organisation_id}>Submit listing for review</button></form></section>}
+     <section className="dp-panel"><h2>Opportunity pipeline</h2><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Listing</th><th>Organisation</th><th>Type</th><th>Status</th><th>Review</th></tr></thead><tbody>{opportunities.map(o=><tr key={o.id}><td><b>{o.title}</b><small>{o.summary}</small></td><td>{organisations.find(x=>x.id===o.organisation_id)?.name||"—"}</td><td>{o.opportunity_type}</td><td><span className={"dp-status "+o.status}>{o.status}</span></td><td>{isAdmin?<select value={o.status} disabled={busy} onChange={e=>changeOpportunity(o,e.target.value)}><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="published">Published</option><option value="closed">Closed</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select>: "Awaiting moderation"}</td></tr>)}{!opportunities.length&&<tr><td colSpan={5}>No listings yet.</td></tr>}</tbody></table></div></section>
+    </section>}
+
+    {activeTab==="news"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">PUBLIC COMMUNICATIONS</span><h1>Newsroom</h1><p>Publish verified programme updates, community stories and partner announcements.</p></div></div><section className="dp-panel"><h2>Create a news draft</h2><form className="dp-form" onSubmit={e=>{e.preventDefault();insertRow("news_posts",{title:newsForm.title.trim(),slug:slug(newsForm.title)+"-"+Date.now().toString().slice(-4),excerpt:newsForm.excerpt.trim()||null,body_markdown:newsForm.body_markdown.trim(),category:newsForm.category,status:"draft"},"News draft saved.")}}><label>Headline<input required value={newsForm.title} onChange={e=>setNewsForm({...newsForm,title:e.target.value})}/></label><label>Category<select value={newsForm.category} onChange={e=>setNewsForm({...newsForm,category:e.target.value})}><option value="update">Update</option><option value="programme">Programme</option><option value="community">Community story</option><option value="event">Event</option><option value="partner">Partner announcement</option><option value="opportunity">Opportunity</option></select></label><label>Short summary<input value={newsForm.excerpt} onChange={e=>setNewsForm({...newsForm,excerpt:e.target.value})}/></label><label>Article content<textarea rows={7} required value={newsForm.body_markdown} onChange={e=>setNewsForm({...newsForm,body_markdown:e.target.value})}/></label><button className="dp-primary" disabled={busy}><Plus size={14}/> Save draft</button></form></section><section className="dp-panel"><h2>Drafts and publications</h2>{news.map(n=><div className="dp-row" key={n.id}><div><b>{n.title}</b><small>{n.category} · {n.status} · {dateText(n.published_at)}</small></div><button className="dp-secondary" disabled={busy} onClick={()=>updateRow("news_posts?id=eq."+n.id,{status:n.status==="published"?"draft":"published",published_at:n.status==="published"?null:new Date().toISOString()},"News publication updated.")}>{n.status==="published"?"Unpublish":"Publish"}</button></div>)}{!news.length&&<div className="dp-empty">No updates published yet.</div>}</section></section>}
+
+    {activeTab==="team"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">OWNER CONTROL</span><h1>Team & access</h1><p>Only the super administrator can add or promote administrators. Access is assigned in the protected role table.</p></div></div><section className="dp-panel"><h2>Invite a team member</h2><form className="dp-inline-form" onSubmit={inviteMember}><label>Email address<input required type="email" value={inviteForm.email} onChange={e=>setInviteForm({...inviteForm,email:e.target.value})}/></label><label>Role<select value={inviteForm.role} onChange={e=>setInviteForm({...inviteForm,role:e.target.value})}><option value="admin">Administrator</option><option value="coach">Coach</option><option value="partner">Partner</option></select></label><button className="dp-primary" disabled={busy}><Send size={14}/> Send invitation</button></form><p className="dp-note">The invitee must register with the exact invited email. Invitations expire after seven days.</p></section><section className="dp-panel"><h2>Team accounts</h2><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Account reference</th></tr></thead><tbody>{profiles.map(p=><tr key={p.id}><td>{p.full_name||"Team member"}</td><td>{p.email||"—"}</td><td>{userRoles.filter(x=>x.user_id===p.id).map(x=>x.role).join(", ")||"learner"}</td><td><small>{p.id}</small></td></tr>)}</tbody></table></div></section></section>}
+
+    {activeTab==="reports"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">MONITORING, EVALUATION & LEARNING</span><h1>Reports & exports</h1><p>Download Excel-compatible programme records. Private wellbeing details and application motivation are excluded.</p></div><button className="dp-secondary" onClick={exportCSV}><FileSpreadsheet size={15}/> Export applications</button></div><div className="dp-stats"><article><span>APPLICATIONS</span><b>{applications.length}</b><small>Recorded intake</small></article><article><span>ACTIVE ENROLMENTS</span><b>{enrolments.filter(e=>e.status==="active").length}</b><small>Access activated</small></article><article><span>VERIFIED PAYMENTS</span><b>{payments.filter(p=>p.status==="verified").length}</b><small>Manual review completed</small></article><article><span>OPPORTUNITIES</span><b>{opportunities.filter(o=>o.status==="published").length}</b><small>Published partner listings</small></article></div><section className="dp-panel"><h2>Reporting and accountability</h2><p>CSV exports can be opened in Excel or LibreOffice. Use Print → Save as PDF for a PDF copy of this report.</p><button className="dp-secondary" onClick={()=>window.print()}><FileText size={15}/> Print dashboard</button></section></section>}
+
+    {activeTab==="notifications"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">EMAIL & SYSTEM EVENTS</span><h1>Notifications</h1><p>New programme applications and website enquiries are queued for the official Dariva mailbox.</p></div><button className="dp-primary" onClick={sendDigest} disabled={busy}><Mail size={15}/> Email activity spreadsheet</button></div><section className="dp-panel"><div className="dp-panel-head"><div><h2>Notification outbox</h2><p className="dp-note">Recipient: dariva.co001@gmail.com</p></div><span>{outbox.filter(x=>x.status==="queued").length} queued</span></div><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Event</th><th>Subject</th><th>Queued</th><th>Status</th></tr></thead><tbody>{outbox.map(o=><tr key={o.id}><td>{o.event_type}</td><td>{o.subject}</td><td>{dateText(o.created_at)}</td><td><span className={"dp-status "+o.status}>{o.status}</span></td></tr>)}{!outbox.length&&<tr><td colSpan={4}>No notifications queued.</td></tr>}</tbody></table></div></section><section className="dp-panel"><h2>Audit trail</h2><div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>Action</th><th>Area</th><th>Record</th><th>Date</th></tr></thead><tbody>{audit.slice(0,40).map(a=><tr key={a.id}><td>{a.action}</td><td>{a.entity_type}</td><td>{a.entity_id||"—"}</td><td>{dateText(a.created_at)}</td></tr>)}{!audit.length&&<tr><td colSpan={4}>No audit activity yet.</td></tr>}</tbody></table></div></section></section>}
+
+    {activeTab==="settings"&&<section className="dp-view"><div className="dp-page-heading"><div><span className="dp-kicker">ORGANISATION SETTINGS</span><h1>Platform settings</h1><p>Store official payment instructions. No payment details are prefilled or invented.</p></div></div><section className="dp-panel"><h2>Official payment instructions</h2><form className="dp-form" onSubmit={e=>{e.preventDefault();if(!session)return;setBusy(true);dbRequest("site_settings?on_conflict=key",session,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key:"payment_instructions",value:{instructions:paymentText},is_public:false,updated_by:session.user.id})}).then(()=>{setNotice("Payment instructions saved privately.");}).catch(err=>setError(err instanceof Error?err.message:"Settings save failed.")).finally(()=>setBusy(false))}}><label>Approved EFT / e-wallet instructions<textarea rows={6} value={paymentText} onChange={e=>setPaymentText(e.target.value)} placeholder="Enter the verified payment instructions here."/></label><button className="dp-primary" disabled={busy}>Save private instructions</button></form><p className="dp-note">Keep these private until Sheena has confirmed the bank or e-wallet details and the correct public instructions.</p></section><section className="dp-panel"><h2>Organisation identity</h2><p>Legal name: Dariva Community Counselling</p><p>Brand name: Dariva.co · PURPOSE, PEOPLE, PLANET</p><p>Official contact: dariva.co001@gmail.com · +264 81 340 4364</p><p>Head office: Windhoek, Namibia.</p></section></section>}
+   </div>
+  </section>
  </main>;
 }
