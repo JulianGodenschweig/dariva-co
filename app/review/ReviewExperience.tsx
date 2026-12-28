@@ -109,7 +109,6 @@ function ReviewModal({ open, close }: { open: boolean; close: () => void }) {
 function PortalPreview() {
   const [active, setActive] = useState<keyof typeof roles>("learner");
   const current = roles[active];
-  const Icon = current.icon;
   return <div className="dr-portal">
     <div className="dr-portal-top">
       <div className="dr-portal-brand"><span className="dr-portal-mark">D</span><span><b>Dariva</b><small>LEARNING & COACHING HUB</small></span></div>
@@ -150,8 +149,8 @@ export default function ReviewExperience() {
 
   const reduceMotion = useReducedMotion();
   const navItems = [
-    ["About Dariva.co", "#about"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
-    ["Impact", "#impact"], ["Apply", "#apply"], ["Partner with us", "#partner"]
+    ["Home / About", "#top"], ["Programmes", "#programmes"], ["Workplace", "#workplace"],
+    ["Impact", "#impact"], ["Apply", "#apply"], ["Book a Coaching Session", "#book"], ["Partner with us", "#partner"]
   ];
   const faq = [
     ["Is Dariva.co a therapy or crisis service?", "No. Dariva.co provides education and non-clinical mental wellness coaching. Coaches are trained to recognise the limits of their role and encourage referral to qualified professionals when needed."],
@@ -166,10 +165,10 @@ export default function ReviewExperience() {
     <header className="dr-header">
       <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
-      <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
+      <div className="dr-header-actions"><button className="dr-login-link" onClick={() => { document.getElementById("platform")?.scrollIntoView({ behavior: "smooth" }); }}>Learning hub <ArrowUpRight size={14}/></button><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
-    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a></motion.nav>}</AnimatePresence>
+    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a><button onClick={() => { setMenuOpen(false); setDonateOpen(true); }}>Donate to Dariva.co<HeartHandshake size={15}/></button></motion.nav>}</AnimatePresence>
 
     <main id="main">
       <section className="dr-hero">
