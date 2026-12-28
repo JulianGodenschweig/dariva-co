@@ -25,22 +25,32 @@ Deno.serve(async (request) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
   if (!["admin", "coach", "partner"].includes(role)) return Response.json({ error: "Choose an allowed team role." }, { status: 400 });
 
-  const { data: existing } = await adminClient.from("user_roles").select("user_id").limit(1000);
-  const { data: authUsers } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  const alreadyRegistered = authUsers?.users?.find((user) => user.email?.toLowerCase() === email);
-  if (alreadyRegistered) {
-    const alreadyHas = existing?.some((entry) => entry.user_id === alreadyRegistered.id);
-    if (alreadyHas) {
-      const { data: userRoles } = await adminClient.from("user_roles").select("role").eq("user_id", alreadyRegistered.id);
-      if (userRoles?.some((entry) => entry.role === role)) return Response.json({ error: "That account already has this role." }, { status: 409 });
-    }
-  }
+  const { data: existingProfile, error: profileError } = await adminClient
+    .from("profiles").select("id").eq("email", email).maybeSingle();
+  if (profileError) return Response.json({ error: "Could not check the existing account." }, { status: 500 });
 
-  const { data: invitation, error: inviteError } = await adminClient.from("admin_invitations").insert({
-    email, role, invited_by: userData.user.id, status: "pending",
-    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-  }).select("id,expires_at").single();
-  if (inviteError) return Response.json({ error: inviteError.message }, { status: 409 });
+  let invitationId: string | null = null;
+  let expiresAt: string | null = null;
+  if (existingProfile?.id) {
+    const { data: existingRoles } = await adminClient.from("user_roles").select("role").eq("user_id", existingProfile.id);
+    if (existingRoles?.some((entry) => entry.role === role)) return Response.json({ error: "That account already has this role." }, { status: 409 });
+    const { error: roleInsertError } = await adminClient.from("user_roles").insert({ user_id: existingProfile.id, role });
+    if (roleInsertError) return Response.json({ error: roleInsertError.message }, { status: 409 });
+    const { data: invitation, error: inviteError } = await adminClient.from("admin_invitations").insert({
+      email, role, invited_by: userData.user.id, invited_user_id: existingProfile.id,
+      status: "accepted", accepted_at: new Date().toISOString(), expires_at: new Date().toISOString()
+    }).select("id").single();
+    if (inviteError) return Response.json({ error: inviteError.message }, { status: 409 });
+    invitationId = invitation.id;
+  } else {
+    const { data: invitation, error: inviteError } = await adminClient.from("admin_invitations").insert({
+      email, role, invited_by: userData.user.id, status: "pending",
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+    }).select("id,expires_at").single();
+    if (inviteError) return Response.json({ error: inviteError.message }, { status: 409 });
+    invitationId = invitation.id;
+    expiresAt = invitation.expires_at;
+  }
 
   const html = "<p>You have been invited to join the Dariva.co platform.</p><p>Invited role: <strong>" + role.replaceAll("<", "&lt;") + "</strong></p><p>Use the same email address as this invitation to register or sign in:</p><p><a href=\"" + PUBLIC_URL + "/portal\">Open Dariva Portal</a></p><p>This invitation expires in seven days. If you were not expecting it, contact dariva.co001@gmail.com.</p>";
   const send = await fetch("https://api.resend.com/emails", {
