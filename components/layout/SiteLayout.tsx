@@ -10,6 +10,7 @@ const standaloneRoutes = new Set([
   "/review",
   "/portal",
   "/apply",
+  "/book",
   "/contact",
   "/news",
   "/opportunities"
