@@ -43,7 +43,7 @@ function Modal({kind, close}:{kind:string|null;close:()=>void}) {
         <form onSubmit={e=>{e.preventDefault();setSent(true)}}>
           <label>Full name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>
           <label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-          {kind!=="login" && <div className="form-row"><label>{kind==="book"?"Preferred date":"Programme"}{kind==="book"?<input required type="date" value={date} onChange={e=>setDate(e.target.value}/>:<select defaultValue="Personal Growth"><option>Personal Growth</option><option>Basic Counselling</option><option>Leadership Development</option></select>}</label>{kind==="book"&&<label>Time<select value={slot} onChange={e=>setSlot(e.target.value)}><option>09:00</option><option>10:00</option><option>11:30</option><option>14:00</option></select></label>}</div>}
+          {kind!=="login" && <div className="form-row"><label>{kind==="book"?"Preferred date":"Programme"}{kind==="book"?<input required type="date" value={date} onChange={e=>setDate(e.target.value)}/>:<select defaultValue="Personal Growth"><option>Personal Growth</option><option>Basic Counselling</option><option>Leadership Development</option></select>}</label>{kind==="book"&&<label>Time<select value={slot} onChange={e=>setSlot(e.target.value)}><option>09:00</option><option>10:00</option><option>11:30</option><option>14:00</option></select></label>}</div>}
           <button className="button button-primary form-submit" type="submit">{kind==="book"?"Request a time":kind==="login"?"Continue to demo":"Request information"} <ArrowRight size={16}/></button>
         </form>
         <p className="preview-note"><LockKeyhole size={13}/> Demo only · Details are not saved or transmitted.</p>
@@ -54,7 +54,6 @@ function Modal({kind, close}:{kind:string|null;close:()=>void}) {
 
 export default function ReviewExperience() {
   const [modal,setModal]=useState<string|null>(null);
-  const [active,setActive]=useState("overview");
   const [mobileOpen,setMobileOpen]=useState(false);
   const [faq,setFaq]=useState<number|null>(0);
   const [dashboardTab,setDashboardTab]=useState("overview");
