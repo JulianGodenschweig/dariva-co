@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Programmes",
   description:
     "Personal Growth, Basic Counselling and Leadership Development — practical mental wellness training for individuals, communities and organisations.",
+  alternates: { canonical: "https://dariva.co/programmes" },
 };
 
 export default function ProgrammesPage() {
