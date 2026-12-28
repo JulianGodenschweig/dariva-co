@@ -1,37 +1,35 @@
+"use client";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 
-export default function DarivaPublicShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="dr-public-app">
-      <div className="dr-public-topline">DARIVA COMMUNITY COUNSELLING <span>·</span> PURPOSE, PEOPLE, PLANET <span>·</span> NAMIBIA</div>
-      <header className="dr-public-header">
-        <Link href="/" className="dr-public-brand" aria-label="Dariva home">
-          <img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet" />
-        </Link>
-        <nav aria-label="Primary navigation">
-          <Link href="/#programmes">Programmes</Link>
-          <Link href="/opportunities">Opportunities</Link>
-          <Link href="/news">News</Link>
-          <Link href="/#partner">Partners</Link>
-          <Link href="/portal">Learning hub</Link>
-        </nav>
-        <Link className="dr-public-cta" href="/apply">Apply for a place <ArrowUpRight size={15}/></Link>
-      </header>
-      {children}
-      <footer className="dr-public-footer">
-        <div className="dr-public-footer-main">
-          <div className="dr-public-footer-brand">
-            <img src="/dariva-logo.svg" alt="Dariva.co"/>
-            <p>Practical mental wellness, community learning and pathways to opportunity across Namibia.</p>
-          </div>
-          <div><b>Explore</b><Link href="/#programmes">Programmes</Link><Link href="/opportunities">Youth opportunities</Link><Link href="/news">News & updates</Link><Link href="/portal">Learning hub</Link></div>
-          <div><b>Get involved</b><Link href="/apply">Apply for a place</Link><Link href="/#partner">Partner with Dariva</Link><Link href="/#donate">Support the work</Link></div>
-          <div><b>Contact</b><a href="mailto:dariva.co001@gmail.com"><Mail size={14}/> dariva.co001@gmail.com</a><a href="tel:+264813404364"><Phone size={14}/> +264 81 340 4364</a><span><MapPin size={14}/> Windhoek, Namibia</span></div>
-        </div>
-        <div className="dr-public-footer-bottom"><span>© 2027 Dariva Community Counselling. Dariva.co is our brand name.</span><span>PURPOSE · PEOPLE · PLANET</span></div>
-        <p className="dr-public-disclaimer">Dariva provides education and non-clinical mental wellness coaching, not therapy, diagnosis or emergency care. Coaches must work within their scope and refer people to qualified services when appropriate.</p>
-      </footer>
-    </div>
-  );
+const links=[
+ {href:"/",label:"Home"},
+ {href:"/#programmes",label:"Programmes"},
+ {href:"/#workplace",label:"Workplace"},
+ {href:"/news",label:"News"},
+ {href:"/opportunities",label:"Opportunities"},
+ {href:"/contact",label:"Contact"}
+];
+export default function DarivaPublicShell({children}:{children:ReactNode}){
+ const [open,setOpen]=useState(false);
+ return <div className="dr-public-site">
+  <header className="dr-public-header">
+   <Link href="/" className="dr-public-logo" aria-label="Dariva.co home"><img src="/dariva-logo.svg" alt="Dariva.co"/><span>PURPOSE · PEOPLE · PLANET</span></Link>
+   <nav className="dr-public-nav" aria-label="Main navigation">{links.map(link=><Link href={link.href} key={link.href}>{link.label}</Link>)}</nav>
+   <div className="dr-public-actions"><Link className="dr-public-login" href="/portal">Learning hub</Link><Link className="dr-public-apply" href="/apply">Apply now <ArrowRight size={15}/></Link></div>
+   <button className="dr-public-menu" onClick={()=>setOpen(!open)} aria-label={open?"Close navigation":"Open navigation"} aria-expanded={open}>{open?<X/>:<Menu/>}</button>
+  </header>
+  {open&&<nav className="dr-public-mobile" aria-label="Mobile navigation">{links.map(link=><Link href={link.href} key={link.href} onClick={()=>setOpen(false)}>{link.label}</Link>)}<Link href="/portal" onClick={()=>setOpen(false)}>Learning hub</Link><Link className="primary" href="/apply" onClick={()=>setOpen(false)}>Apply now <ArrowRight size={15}/></Link></nav>}
+  {children}
+  <footer className="dr-public-footer">
+   <div className="dr-public-footer-grid">
+    <div className="dr-public-footer-brand"><Link href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/></Link><p>Practical mental wellness, learning and community opportunity across Namibia.</p><span>PURPOSE · PEOPLE · PLANET</span></div>
+    <div><b>Explore</b><Link href="/#programmes">Programmes</Link><Link href="/#workplace">Workplace wellness</Link><Link href="/news">News & updates</Link><Link href="/opportunities">Youth opportunities</Link></div>
+    <div><b>Take part</b><Link href="/apply">Apply for a programme</Link><Link href="/portal">Learner portal</Link><a href="https://dariva.co/book" target="_blank" rel="noreferrer">Book a coaching session</a><Link href="/contact">Partner or volunteer</Link></div>
+    <div><b>Contact Dariva</b><Link href="/contact">Send an enquiry</Link><a href="mailto:dariva.co001@gmail.com">dariva.co001@gmail.com</a><a href="tel:+264813404364">+264 81 340 4364</a><a href="https://wa.me/264813404364" target="_blank" rel="noreferrer">WhatsApp</a><span>Windhoek, Namibia</span></div>
+   </div>
+   <div className="dr-public-footer-bottom"><span>© 2027 Dariva Community Counselling. All rights reserved.</span><span>Dariva.co · PURPOSE, PEOPLE, PLANET</span><a href="mailto:dariva.co001@gmail.com">Contact</a></div>
+  </footer>
+ </div>;
 }
