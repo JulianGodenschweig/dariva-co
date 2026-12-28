@@ -709,3 +709,24 @@
 @media(max-width:1020px){.dr-public-nav{gap:12px}.dr-public-nav a{font-size:9px}.dr-public-logo img{width:126px}}
 @media(max-width:820px){.dr-public-header{min-height:70px;padding:8px 18px}.dr-public-nav,.dr-public-actions{display:none}.dr-public-menu{display:block}.dr-public-mobile{position:fixed;top:70px;left:0;right:0;z-index:89;display:grid;gap:0;padding:12px 20px 20px;background:#fff;border-bottom:1px solid #e2edf5;box-shadow:0 18px 30px #1a365414}.dr-public-mobile a{display:flex;align-items:center;justify-content:space-between;padding:13px 3px;border-bottom:1px solid #edf2f6;color:#34536d;font-size:11px;font-weight:800;text-decoration:none}.dr-public-mobile a.primary{justify-content:center;gap:8px;margin-top:13px;padding:13px;border:0;border-radius:6px;background:#1a21d8;color:#fff}.dr-public-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:27px}.dr-public-footer-brand{grid-column:1/-1}}
 @media(max-width:480px){.dr-public-footer{padding-top:40px}.dr-public-footer-grid{gap:25px 17px}.dr-public-footer-grid>div{gap:9px}.dr-public-footer-bottom{flex-direction:column}}
+
+.dr-route-page{padding:clamp(35px,6vw,75px) clamp(16px,5vw,76px) clamp(55px,7vw,90px);background:#f7fbfd;min-height:70vh}
+.dr-route-hero{max-width:1080px;margin:0 auto 35px;padding:15px 0 25px}
+.dr-route-hero h1{max-width:850px;margin:15px 0;color:#16334f;font-family:var(--font-sora),Arial,sans-serif;font-size:clamp(34px,5vw,62px);line-height:1.06;letter-spacing:-.055em}
+.dr-route-hero h1 em{color:#2495d4;font-style:normal}
+.dr-route-hero p{max-width:700px;color:#6e8498;font-size:12px;line-height:1.85}
+.dr-route-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.75fr);gap:18px;align-items:start}
+.dr-route-card{min-width:0;padding:clamp(20px,3vw,32px);border:1px solid #e1ebf2;border-radius:14px;background:#fff;box-shadow:0 16px 45px #1c42600b}
+.dr-route-card h2{margin:10px 0;color:#17344f;font-family:var(--font-sora),Arial,sans-serif;font-size:25px;letter-spacing:-.035em}
+.dr-route-form{display:grid;gap:13px}
+.dr-route-form label{display:grid;gap:6px;color:#405e78;font-size:10px;font-weight:800}
+.dr-route-form input,.dr-route-form select,.dr-route-form textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid #d9e5ed;border-radius:7px;background:#fbfdff;color:#203d57;font:inherit;font-size:11px}
+.dr-route-form textarea{resize:vertical}
+.dr-route-form input:focus,.dr-route-form select:focus,.dr-route-form textarea:focus{outline:2px solid #2aa8f644;border-color:#2aa8f6}
+.dr-route-submit{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border:0;border-radius:7px;background:#1b24d5;color:white;text-decoration:none;font-size:10px;font-weight:900;cursor:pointer}
+.dr-route-submit:disabled{opacity:.55;cursor:wait}
+.dr-route-alert{margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#e9f7ef;color:#26754d;font-size:10px}.dr-route-alert.error{background:#fff0ee;color:#9c4036}
+.dr-route-muted{margin-top:20px;color:#8094a5;font-size:9px;line-height:1.7}
+.dr-route-card .dr-apply-subsidy{margin-top:22px}
+@media(max-width:800px){.dr-route-grid{grid-template-columns:1fr}.dr-route-hero{margin-bottom:22px}}
+@media(max-width:560px){.dr-route-page{padding:30px 14px 55px}.dr-route-card{padding:19px}.dr-route-hero h1{font-size:35px}}
