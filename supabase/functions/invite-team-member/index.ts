@@ -60,8 +60,15 @@ Deno.serve(async (request) => {
   });
   const result = await send.json().catch(() => ({}));
   if (!send.ok) {
-    await adminClient.from("admin_invitations").update({ status: "revoked" }).eq("id", invitation.id);
-    return Response.json({ error: "Invitation email failed: " + (result.message || send.statusText) }, { status: 502 });
+    if (!existingProfile?.id && invitationId) {
+      await adminClient.from("admin_invitations").update({ status: "revoked" }).eq("id", invitationId);
+    }
+    return Response.json({
+      invited: true,
+      role_assigned: Boolean(existingProfile?.id),
+      email_sent: false,
+      error: "The role/invitation was recorded, but the email provider returned: " + (result.message || send.statusText)
+    }, { status: 202 });
   }
-  return Response.json({ invited: true, email, role, expires_at: invitation.expires_at, email_id: result.id });
+  return Response.json({ invited: true, email, role, expires_at: expiresAt, invitation_id: invitationId, email_id: result.id });
 });
