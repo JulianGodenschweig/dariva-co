@@ -15,7 +15,7 @@ const programmes = [
   { id: "leadership", number: "03", title: "Leadership & Integrity", sub: "Lead people forward.", desc: "Strengthen leadership, communication, accountability and integrity to support healthier teams and communities.", tags: ["Communication", "Accountability", "Integrity"], tone: "violet", icon: Sparkles },
 ];
 
-const reveal = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: .7, ease: [.16,1,.3,1] } } };
+const reveal = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: .7, ease: [.16,1,.3,1] as const } } };
 
 function RiverField() {
   const calm = useReducedMotion();
@@ -60,7 +60,7 @@ export default function ReviewExperience() {
   const stats=[{n:"01",label:"Discover"},{n:"02",label:"Learn"},{n:"03",label:"Practice"},{n:"04",label:"Grow"}];
   const nav=[["About Dariva","#approach"],["Programmes","#programmes"],["Workplace","#workplace"],["Impact","#impact"],["Apply","#apply"],["Partner","#partner"]];
   return <div className="dariva-review">
-    <div className="preview-ribbon"><span className="preview-pulse"/> PRIVATE DESIGN CONCEPT <span className="ribbon-divider"/> NOT LIVE · NOT APPROVED FOR PRODUCTION <a href="#review-note">Review notes <ArrowUpRight size={12}/></a></div>
+    <div className="preview-ribbon"><span className="preview-pulse"/> STAKEHOLDER REVIEW CONCEPT <span className="ribbon-divider"/> NOT LIVE · NOT APPROVED FOR PRODUCTION <a href="#review-note">Review notes <ArrowUpRight size={12}/></a></div>
     <header className="site-nav">
       <a href="#top" className="brand-lockup" aria-label="Dariva home"><img className="dariva-logo" src={(process.env.NEXT_PUBLIC_BASE_PATH || "") + "/dariva-logo.svg"} alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="desktop-nav">{nav.map(([label,href])=><a key={href} href={href}>{label}</a>)}</nav>
