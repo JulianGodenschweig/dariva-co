@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Wellness Check-In",
   description:
     "A free, private three-minute self-reflection across five everyday capacities, with a programme recommendation at the end.",
+  alternates: { canonical: "https://dariva.co/assessment" },
 };
 
 export default function AssessmentPage() {
