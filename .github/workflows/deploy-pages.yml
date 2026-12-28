@@ -47,6 +47,14 @@ jobs:
       - name: Check responsive layouts across browsers and viewports
         run: node scripts/responsive-smoke.mjs
 
+      - name: Upload responsive browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dariva-responsive-screenshots
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
+
       - name: Disable Jekyll processing
         run: touch out/.nojekyll
 
