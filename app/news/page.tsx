@@ -1,4 +1,5 @@
 "use client";
+import "../review/review.css";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
