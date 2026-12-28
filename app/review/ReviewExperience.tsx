@@ -9,7 +9,6 @@ import {
   LockKeyhole
 } from "lucide-react";
 
-const APPLY_URL = "https://forms.gle/NVgkX1C4qKBavEaD6";
 const BOOK_URL = "https://dariva.co/book";
 const WHATSAPP_URL = "https://wa.me/264813404364";
 const EMAIL = "dariva.co001@gmail.com";
@@ -257,7 +256,7 @@ export default function ReviewExperience() {
 
       <section className="dr-pricing" id="apply">
         <div className="dr-pricing-intro"><span className="dr-kicker">WHAT IT COSTS</span><h2>One fee.<br/><em>Two ways to pay it.</em></h2><p>Transparent programme fees help participants plan and help partners understand what it takes to make training accessible.</p><div className="dr-admin-fee"><span>ADMINISTRATIVE FEE</span><b>N$190</b><small>Non-refundable, separate from the training fee and paid once up front.</small></div></div>
-        <div className="dr-price-card"><span className="dr-price-label">FULL COURSE FEE</span><div className="dr-price">N$3,000</div><p>For the 3-month programme</p><div className="dr-price-rule"/><p className="dr-price-monthly">Or N$1,000 per month for three months</p><ul><li><Check size={16}/> 3-month Mental Wellness Coaching programme</li><li><Check size={16}/> Month 1 Personal Growth · Month 2 Basic Counselling · Month 3 Leadership</li><li><Check size={16}/> Peer review and mentorship throughout</li></ul><a className="dr-button dr-button-primary dr-button-full" href={APPLY_URL} target="_blank" rel="noreferrer">Apply for the programme <ArrowRight size={17}/></a><p className="dr-price-subsidy">A subsidised rate of N$1,500 (or N$500/month) is available for pensioners, persons with disabilities and underprivileged households on proof of limited funds.</p></div>
+        <div className="dr-price-card"><span className="dr-price-label">FULL COURSE FEE</span><div className="dr-price">N$3,000</div><p>For the 3-month programme</p><div className="dr-price-rule"/><p className="dr-price-monthly">Or N$1,000 per month for three months</p><ul><li><Check size={16}/> 3-month Mental Wellness Coaching programme</li><li><Check size={16}/> Month 1 Personal Growth · Month 2 Basic Counselling · Month 3 Leadership</li><li><Check size={16}/> Peer review and mentorship throughout</li></ul><a className="dr-button dr-button-primary dr-button-full" href="/apply">Apply for the programme <ArrowRight size={17}/></a><p className="dr-price-subsidy">A subsidised rate of N$1,500 (or N$500/month) is available for pensioners, persons with disabilities and underprivileged households on proof of limited funds.</p></div>
       </section>
 
       <section className="dr-workplace" id="workplace">
@@ -303,7 +302,7 @@ export default function ReviewExperience() {
         <div className="dr-partner-uses"><span>WHERE PARTNERSHIP SUPPORT CAN GO</span><div><b>01</b><p>Subsidised training places for people who qualify.</p></div><div><b>02</b><p>Building a wellness coach network for households and businesses.</p></div><div><b>03</b><p>Developing community learning and support centres in towns where Dariva works.</p></div></div>
       </section>
 
-      <section className="dr-donate">
+      <section className="dr-donate" id="donate">
         <div><span className="dr-kicker">SUPPORT THE MOVEMENT</span><h2>Help a community<br/><em>grow stronger.</em></h2><p>Support can help make mental wellness training more accessible and strengthen the people who support others.</p></div>
         <div className="dr-donate-action"><div className="dr-donate-icon"><HandHeart size={29}/></div><b>Back a subsidised place.</b><span>Ask Dariva how to support a participant who would otherwise struggle to access training.</span><button className="dr-button dr-button-blue" onClick={() => setDonateOpen(true)}>Enquire about donating <ArrowRight size={17}/></button><small>Online payment checkout is not currently connected. Dariva will provide verified payment instructions directly.</small></div>
       </section>
