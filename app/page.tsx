@@ -18,7 +18,13 @@ import {
   whyDariva,
 } from "@/lib/site";
 
-export const metadata = {\n  title: "Dariva.co | Mental Wellness for Namibia & Africa",\n  description: "Practical mental wellness, community counselling, workplace wellbeing and learning programmes across Namibia and Africa.",\n  alternates: { canonical: "https://dariva.co/" },\n};\n\nexport default function HomePage() {
+export const metadata = {
+  title: "Dariva.co | Mental Wellness for Namibia & Africa",
+  description: "Practical mental wellness, community counselling, workplace wellbeing and learning programmes across Namibia and Africa.",
+  alternates: { canonical: "https://dariva.co/" },
+};
+
+export default function HomePage() {
   return (
     <>
       {/* ---------- 1. The pull-back ---------------------------------- */}
