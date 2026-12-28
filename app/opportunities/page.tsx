@@ -3,7 +3,7 @@ import "../review/review.css";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, MapPin, X } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
-import { dbRequest, validSession } from "@/lib/supabase-browser";
+import { dbRequest, readSession, validSession } from "@/lib/supabase-browser";
 type Opportunity={id:string;title:string;slug:string;opportunity_type:string;summary:string;description:string;location:string|null;region:string|null;is_remote:boolean;employment_type:string|null;skills:string[];closes_at:string|null;partner_organisations?:{name:string}|{name:string}[]|null};
 const types=[["all","All opportunities"],["job","Jobs"],["internship","Internships"],["volunteer","Volunteering"],["mentorship","Mentorship"],["training","Training"],["entrepreneurship","Enterprise"]];
 export default function OpportunitiesPage(){
@@ -11,7 +11,7 @@ export default function OpportunitiesPage(){
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const [search,setSearch]=useState(""),[type,setType]=useState("all"),[region,setRegion]=useState("all");
  const [selected,setSelected]=useState<Opportunity|null>(null),[message,setMessage]=useState(""),[submitting,setSubmitting]=useState(false),[notice,setNotice]=useState("");
- const session=await validSession();
+ const session=readSession();
  useEffect(()=>{let active=true;dbRequest<Opportunity[]>("opportunities?select=id,title,slug,opportunity_type,summary,description,location,region,is_remote,employment_type,skills,closes_at,partner_organisations(name)&status=eq.published&order=created_at.desc&limit=100",null).then(rows=>{if(active)setItems(rows)}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Opportunities could not be loaded.")}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
  const regions=useMemo(()=>Array.from(new Set(items.map(x=>x.region).filter((x):x is string=>Boolean(x)))).sort(),[items]);
  const filtered=useMemo(()=>items.filter(x=>(type==="all"||x.opportunity_type===type)&&(region==="all"||x.region===region)&&[x.title,x.summary,x.description,x.location,x.region,...x.skills].filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase())),[items,type,region,search]);
