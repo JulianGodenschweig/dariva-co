@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 const base = "https://dariva.co";
 const routes = [
   "/", "/about", "/programmes", "/business", "/community-counsellor",
