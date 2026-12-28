@@ -207,3 +207,65 @@ export async function recoverSessionFromUrl(): Promise<DarivaSession | null> {
   window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
   return session;
 }
+
+export async function invokeEdgeFunction<T>(name: string, session: DarivaSession, body: unknown): Promise<T> {
+  if (!/^[a-z0-9-]+$/.test(name)) throw new Error("Invalid backend function name.");
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body ?? {}),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || data.message || "The platform action could not be completed.");
+  return data as T;
+}
+
+export async function uploadStorageFile(bucket: string, path: string, file: File, session: DarivaSession): Promise<void> {
+  if (!/^[a-z0-9-]+$/.test(bucket)) throw new Error("Invalid storage bucket.");
+  const safePath = path.split("/").map((part) => encodeURIComponent(part)).join("/");
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(bucket)}/${safePath}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": file.type || "application/octet-stream",
+      "x-upsert": "false",
+    },
+    body: file,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || data.error || "The file could not be uploaded.");
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  if (typeof window === "undefined") throw new Error("Password recovery is only available in a browser.");
+  const redirect = encodeURIComponent(`${window.location.origin}/portal?reset=1`);
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${redirect}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.msg || data.message || "Could not request a password reset.");
+}
+
+export async function updatePassword(password: string): Promise<void> {
+  const session = await validSession();
+  if (!session) throw new Error("Your recovery session has expired. Request a new password-reset email.");
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ password }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.msg || data.message || "The new password could not be saved.");
+  saveSession({ ...session, user: data });
+}
