@@ -3,7 +3,7 @@ import "../review/review.css";
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, LockKeyhole } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
-import { dbRequest, readSession } from "@/lib/supabase-browser";
+import { dbRequest, validSession } from "@/lib/supabase-browser";
 
 type Programme={id:string;title:string;fee_nad:number;admin_fee_nad:number;summary:string|null};
 const empty={full_name:"",email:"",phone:"",town:"",motivation:"",contact_preference:"email"};
@@ -20,7 +20,7 @@ export default function ApplyPage(){
   e.preventDefault();setBusy(true);setError("");
   try{
    if(!consent) throw new Error("Please confirm that Dariva may use your details to process this application.");
-   const session=readSession();
+   const session=await validSession();
    await dbRequest("applications",session,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
     full_name:form.full_name.trim(),email:form.email.trim(),phone:form.phone.trim()||null,
     town:form.town.trim()||null,motivation:form.motivation.trim()||null,
