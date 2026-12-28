@@ -4,7 +4,7 @@ const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND=Deno.env.get("RESEND_API_KEY");
 const FROM=Deno.env.get("DARIVA_FROM_EMAIL");
 const TO=Deno.env.get("DARIVA_ADMIN_EMAIL")||"dariva.co001@gmail.com";
-const PUBLIC=Deno.env.get("DARIVA_PUBLIC_URL")||"https://www.dariva.co";
+const PUBLIC=Deno.env.get("DARIVA_PUBLIC_URL")||"https://dariva.co";
 function cell(v:unknown){return '"'+String(v??"").replaceAll('"','""')+'"'}
 function base64(value:string){const bytes=new TextEncoder().encode(value);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
 Deno.serve(async req=>{
@@ -28,8 +28,19 @@ Deno.serve(async req=>{
    const r=await db.from("applications").select("full_name,email,phone,town,status,created_at").eq("id",id).maybeSingle();data=r.data;
    if(data)rows.push(["Programme application",item.created_at,data.full_name,data.email,data.phone||"",data.town||"",data.status]);
   }else if(item.event_type==="contact.received"&&id){
-   const r=await db.from("contact_messages").select("name,email,organisation,topic,status,created_at").eq("id",id).maybeSingle();data=r.data;
-   if(data)rows.push(["Website enquiry",item.created_at,data.name,data.email,"",[data.organisation,data.topic].filter(Boolean).join(" · "),data.status]);
+   const r=await db.from("contact_messages").select("name,email,organisation,topic,status,created_at,message").eq("id",id).maybeSingle();data=r.data;
+   if(data){
+    let phone="";
+    let context=[data.organisation,data.topic].filter(Boolean).join(" · ");
+    let label="Website enquiry";
+    if(data.topic==="coaching_booking"){
+     const fields=Object.fromEntries(String(data.message||"").split(/\r?\n/).map(line=>{const at=line.indexOf(":");return at<0?["",""]:[line.slice(0,at).trim(),line.slice(at+1).trim()]}).filter(pair=>pair[0]));
+     phone=fields["Contact phone"]||"";
+     label="Coaching booking request";
+     context=[fields["Booking reference"],fields["Session type"],fields["Preferred date"],fields["Preferred time"],fields["Preferred format"]].filter(Boolean).join(" · ");
+    }
+    rows.push([label,item.created_at,data.name,data.email,phone,context,data.status]);
+   }
   }else if(item.event_type==="partner.registered"&&id){
    const r=await db.from("partner_organisations").select("name,contact_name,contact_email,contact_phone,organisation_type,status").eq("id",id).maybeSingle();data=r.data;
    if(data)rows.push(["Partner registration",item.created_at,data.name,data.contact_email,data.contact_phone||"",data.organisation_type+" · "+(data.contact_name||""),data.status]);
@@ -42,7 +53,6 @@ Deno.serve(async req=>{
   }else if((item.event_type==="payment.submitted"||item.event_type==="payment.status_updated")&&id){
    const r=await db.from("payments").select("learner_id,amount_nad,payment_reference,status").eq("id",id).maybeSingle();data=r.data;
    if(data){const person=await db.from("profiles").select("full_name,email,phone,town").eq("id",data.learner_id).maybeSingle();rows.push(["Payment "+data.status,item.created_at,person.data?.full_name||"Learner",person.data?.email||"",person.data?.phone||"",String(data.amount_nad)+" NAD · "+(data.payment_reference||""),data.status]);}
-  }
   }else if(item.event_type.startsWith("enrolment.")&&id){
    const r=await db.from("enrolments").select("learner_id,cohort_id,status").eq("id",id).maybeSingle();data=r.data;
    if(data){const [person,cohort]=await Promise.all([db.from("profiles").select("full_name,email,phone,town").eq("id",data.learner_id).maybeSingle(),db.from("cohorts").select("name").eq("id",data.cohort_id).maybeSingle()]);rows.push(["Enrolment "+data.status,item.created_at,person.data?.full_name||"Learner",person.data?.email||"",person.data?.phone||"",cohort.data?.name||"",data.status]);}
@@ -56,7 +66,7 @@ Deno.serve(async req=>{
  const filename="dariva-activity-"+new Date().toISOString().slice(0,10)+".csv";
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+RESEND,"Content-Type":"application/json"},body:JSON.stringify({
   from:FROM,to:[TO],subject:"Dariva platform activity report — "+(rows.length-1)+" event(s)",
-  html:"<p>Hello Sheena,</p><p>Your Dariva platform activity spreadsheet is attached. It summarises new programme applications, enquiries, partner and opportunity activity, and payment updates.</p><p>Private wellbeing notes and application motivation text are not included.</p><p><a href='"+PUBLIC+"/portal'>Open Dariva Administration</a></p><p>Dariva Community Counselling · PURPOSE, PEOPLE, PLANET</p>",
+  html:"<p>Hello Sheena,</p><p>Your Dariva platform activity spreadsheet is attached. It summarises programme applications, coaching booking requests, website enquiries, partner and opportunity activity, enrolments and payment updates.</p><p>Private wellbeing notes and application motivation text are not included.</p><p><a href='"+PUBLIC+"/portal'>Open Dariva Administration</a></p><p>Dariva Community Counselling · PURPOSE, PEOPLE, PLANET</p>",
   attachments:[{filename,content:base64(csv)}]
  })});
  const result=await response.json().catch(()=>({}));
