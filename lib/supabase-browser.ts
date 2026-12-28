@@ -184,3 +184,26 @@ export async function downloadStorageFile(bucket: string, path: string, session:
   }
   return await response.blob();
 }
+
+export async function recoverSessionFromUrl(): Promise<DarivaSession | null> {
+  if (typeof window === "undefined" || !window.location.hash) return null;
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  if (!accessToken || !refreshToken || params.get("type") !== "recovery") return null;
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
+  });
+  const user = await response.json().catch(() => null);
+  if (!response.ok || !user?.id) throw new Error("This password reset link is invalid or expired.");
+  const session: DarivaSession = {
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    token_type: params.get("token_type") || "bearer",
+    expires_at: Math.floor(Date.now() / 1000) + Number(params.get("expires_in") || 3600),
+    user,
+  };
+  saveSession(session);
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+  return session;
+}
