@@ -1,6 +1,6 @@
-import "./portal.css";
 "use client";
-import { FormEvent, useEffect, useState } from "react";
+import "./portal.css";
+import { type FormEvent, useEffect, useState } from "react";
 import { dbRequest, readSession, signIn, signOut, signUp, validSession, type DarivaSession } from "@/lib/supabase-browser";
 type Programme={id:string;title:string;summary:string|null;fee_nad:number};
 type Module={id:string;title:string;description:string|null;sequence:number};
