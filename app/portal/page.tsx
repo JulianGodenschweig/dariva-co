@@ -400,7 +400,7 @@ export default function PortalApp(){
   <aside className={"dp-sidebar "+(drawer?"show":"")}><a className="dp-brand" href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/><small>LEARNING & OPPORTUNITY HUB</small></a>
    <div className="dp-user"><span>{displayName.slice(0,1).toUpperCase()}</span><div><b>{displayName}</b><small>{roleText}</small></div></div>
    <span className="dp-nav-label">WORKSPACE</span><nav>{visibleTabs.map(item=>{const Icon=item.icon;return <button key={item.id} className={activeTab===item.id?"active":""} onClick={()=>{setActiveTab(item.id);setDrawer(false);setError("");}}><Icon size={17}/><span>{item.label}</span>{item.id==="applications"&&pendingApps>0&&<i>{pendingApps}</i>}</button>})}</nav>
-   <div className="dp-sidebar-bottom"><a href="/">View public website <ArrowRight size={14}/></a><button onClick={logout}><LogOut size={15}/> Sign out</button><small>SECURE DARIVA PLATFORM · 2027</small></div>
+   <div className="dp-sidebar-bottom"><a href="/">View public website <ArrowRight size={14}/></a><button onClick={logout}><LogOut size={15}/> Sign out</button><small>SECURE DARIVA PLATFORM · {new Date().getFullYear()}</small></div>
   </aside>
   {drawer&&<button className="dp-scrim" onClick={()=>setDrawer(false)} aria-label="Close navigation"/>}
   <section className="dp-main"><header className="dp-topbar"><button className="dp-menu" onClick={()=>setDrawer(!drawer)} aria-label="Toggle navigation"><Menu/></button><div><span className="dp-kicker">DARIVA DIGITAL PLATFORM</span><b>{activeTabLabel}</b></div><div className="dp-top-right"><span><ShieldCheck size={14}/> Secure session</span><button onClick={()=>setActiveTab("settings")}>{displayName.slice(0,1).toUpperCase()}</button></div></header>
