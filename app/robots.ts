@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/portal", "/review"]
     },
-    sitemap: "https://www.dariva.co/sitemap.xml"
+    sitemap: "https://dariva.co/sitemap.xml"
   };
 }
