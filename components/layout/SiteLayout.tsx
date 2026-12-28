@@ -6,8 +6,6 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
 const standaloneRoutes = new Set([
-  "/",
-  "/review",
   "/portal",
   "/apply",
   "/book",
