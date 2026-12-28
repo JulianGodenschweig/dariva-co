@@ -27,10 +27,10 @@ export default function DarivaPublicShell({children}:{children:ReactNode}){
    <div className="dr-public-footer-grid">
     <div className="dr-public-footer-brand"><Link href="/"><img src="/dariva-logo.svg" alt="Dariva.co"/></Link><p>Practical mental wellness, learning and community opportunity across Namibia.</p><span>PURPOSE · PEOPLE · PLANET</span></div>
     <div><b>Explore</b><Link href="/#programmes">Programmes</Link><Link href="/#workplace">Workplace wellness</Link><Link href="/news">News & updates</Link><Link href="/opportunities">Youth opportunities</Link></div>
-    <div><b>Take part</b><Link href="/apply">Apply for a programme</Link><Link href="/portal">Learner portal</Link><a href="https://dariva.co/book" target="_blank" rel="noreferrer">Book a coaching session</a><Link href="/contact">Partner or volunteer</Link></div>
+    <div><b>Take part</b><Link href="/apply">Apply for a programme</Link><Link href="/portal">Learner portal</Link><a href="/book" target="_blank" rel="noreferrer">Book a coaching session</a><Link href="/contact">Partner or volunteer</Link></div>
     <div><b>Contact Dariva</b><Link href="/contact">Send an enquiry</Link><a href="mailto:dariva.co001@gmail.com">dariva.co001@gmail.com</a><a href="tel:+264813404364">+264 81 340 4364</a><a href="https://wa.me/264813404364" target="_blank" rel="noreferrer">WhatsApp</a><span>Windhoek, Namibia</span></div>
    </div>
-   <div className="dr-public-footer-bottom"><span>© 2027 Dariva Community Counselling. All rights reserved.</span><span>Dariva.co · PURPOSE, PEOPLE, PLANET</span><a href="mailto:dariva.co001@gmail.com">Contact</a></div>
+   <div className="dr-public-footer-bottom"><span>© {new Date().getFullYear()} Dariva Community Counselling. All rights reserved.</span><span>Dariva.co · PURPOSE, PEOPLE, PLANET</span><a href="mailto:dariva.co001@gmail.com">Contact</a></div>
   </footer>
  </div>;
 }
