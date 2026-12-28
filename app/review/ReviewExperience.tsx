@@ -9,7 +9,7 @@ import {
   LockKeyhole
 } from "lucide-react";
 
-const BOOK_URL = "https://dariva.co/book";
+const BOOK_URL = "/book";
 const WHATSAPP_URL = "https://wa.me/264813404364";
 const EMAIL = "dariva.co001@gmail.com";
 
@@ -198,7 +198,7 @@ export default function ReviewExperience() {
       <div className="dr-header-actions"><a className="dr-login-link" href="/portal">Learning hub <ArrowUpRight size={14}/></a><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href="/apply">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
-    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href="/portal" onClick={() => setMenuOpen(false)}>Learning hub<ArrowUpRight size={15}/></a><a href="/apply" onClick={() => setMenuOpen(false)}>Apply now<ArrowUpRight size={15}/></a><a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a><button onClick={() => { setMenuOpen(false); setDonateOpen(true); }}>Donate to Dariva.co<HeartHandshake size={15}/></button></motion.nav>}</AnimatePresence>
+    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href="/portal" onClick={() => setMenuOpen(false)}>Learning hub<ArrowUpRight size={15}/></a><a href="/apply" onClick={() => setMenuOpen(false)}>Apply now<ArrowUpRight size={15}/></a><a href={BOOK_URL} onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a><button onClick={() => { setMenuOpen(false); setDonateOpen(true); }}>Donate to Dariva.co<HeartHandshake size={15}/></button></motion.nav>}</AnimatePresence>
 
     <main id="main">
       <section className="dr-hero">
@@ -324,7 +324,7 @@ export default function ReviewExperience() {
       </section>
 
       <section className="dr-final-cta" id="book">
-        <div><span className="dr-kicker">IT ALL STARTS WITH ONE PERSON.</span><h2>Ready to take<br/><em>the next step?</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out by applying.</p><div className="dr-final-actions"><a className="dr-button dr-button-primary" href="/apply">Apply now <ArrowRight size={16}/></a><a className="dr-button dr-button-outline" href={BOOK_URL} target="_blank" rel="noreferrer">Book a coaching session <CalendarDays size={16}/></a></div><p className="dr-session-note">Want to have a Mental Wellness Session with one of our Coaches? Book a session by following the link.</p></div>
+        <div><span className="dr-kicker">IT ALL STARTS WITH ONE PERSON.</span><h2>Ready to take<br/><em>the next step?</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out by applying.</p><div className="dr-final-actions"><a className="dr-button dr-button-primary" href="/apply">Apply now <ArrowRight size={16}/></a><a className="dr-button dr-button-outline" href={BOOK_URL}>Book a coaching session <CalendarDays size={16}/></a></div><p className="dr-session-note">Want to have a Mental Wellness Session with one of our Coaches? Book a session by following the link.</p></div>
         <div className="dr-final-image"><img loading="lazy" decoding="async" src="/images/hands-together.jpg" alt="Hands joined together in a circle"/><div><span>PURPOSE · PEOPLE · PLANET</span><b>Learn. Grow. Lead.</b></div></div>
       </section>
     </main>
