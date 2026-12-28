@@ -18,7 +18,7 @@ type Module={id:string;programme_id:string;title:string;description:string|null;
 type Application={id:string;full_name:string;email:string;phone:string|null;town:string|null;status:string;created_at:string;programme_id:string|null};
 type Cohort={id:string;programme_id:string;name:string;starts_on:string|null;ends_on:string|null;capacity:number;is_open:boolean};
 type Payment={id:string;learner_id:string;enrolment_id:string|null;amount_nad:number;payment_reference:string|null;proof_path:string|null;status:string;created_at:string};
-type Enrolment={id:string;learner_id:string;cohort_id:string;status:string;cohorts?:{id:string;name:string;programme_id:string}|null};
+type Enrolment={id:string;learner_id:string;cohort_id:string;status:string;cohorts?:{id:string;name:string;programme_id:string}|null};\ntype CoachAssignment={cohort_id:string;coach_id:string;assigned_at:string};
 type Lesson={id:string;module_id:string;title:string;summary:string|null;resource_path:string|null;resource_type:string|null;sequence:number};
 type Progress={id:string;lesson_id:string;completed_at:string|null};
 type Assessment={id:string;module_id:string;title:string;instructions:string|null;total_points:number;pass_mark:number;status:string};\ntype Attempt={id:string;assessment_id:string;learner_id:string;submitted_at:string|null;score:number|null;auto_score:number|null;grading_status:string;created_at:string};\ntype AssessmentQuestion={id:string;assessment_id:string;prompt:string;question_type:string;options:any;points:number;sequence:number};\ntype Answer={id:string;attempt_id:string;question_id:string;answer:any;awarded_points:number|null;marker_feedback:string|null};
@@ -103,7 +103,7 @@ export default function PortalApp(){
     dbRequest<RoleRow[]>("user_roles?select=user_id,role",current),
     dbRequest<Cohort[]>("cohorts?select=id,programme_id,name,starts_on,ends_on,capacity,is_open&order=created_at.desc",current),
     dbRequest<Payment[]>("payments?select=id,learner_id,enrolment_id,amount_nad,payment_reference,proof_path,status,created_at&order=created_at.desc&limit=500",current),
-    dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&order=created_at.desc&limit=500",current),
+    dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&order=created_at.desc&limit=500",current),\n    dbRequest<CoachAssignment[]>("cohort_coaches?select=cohort_id,coach_id,assigned_at&order=assigned_at.desc",current),
     dbRequest<Organisation[]>("partner_organisations?select=id,name,contact_email,status,owner_user_id,organisation_type&order=created_at.desc",current),
     dbRequest<Opportunity[]>("opportunities?select=id,organisation_id,title,slug,opportunity_type,summary,description,location,region,status,closes_at&order=created_at.desc",current),
     dbRequest<NewsPost[]>("news_posts?select=id,title,slug,excerpt,body_markdown,category,status,published_at&order=created_at.desc",current),
@@ -112,11 +112,12 @@ export default function PortalApp(){
     dbRequest<Assessment[]>("assessments?select=id,module_id,title,instructions,total_points,pass_mark,status&order=created_at.desc",current),
     dbRequest<{value:{instructions?:string}}[]>("site_settings?select=value&key=eq.payment_instructions",current)
    ]);
-   setApplications(apps);setProfiles(people);setUserRoles(allRoles);setCohorts(cohortRows);setPayments(payRows);setEnrolments(enrolRows);
+   setApplications(apps);setProfiles(people);setUserRoles(allRoles);setCohorts(cohortRows);setPayments(payRows);setEnrolments(enrolRows);setCoachAssignments(coachRows);
    setOrganisations(orgs);setOpportunities(opps);setNews(posts);setOutbox(queue);setAudit(events);setAssessments(tests);
    setPaymentText(settings[0]?.value?.instructions||"");
   }else if(roleNames.includes("coach")){
-   const assignments=await dbRequest<{cohort_id:string}[]>("cohort_coaches?select=cohort_id&coach_id=eq."+uid,current);
+   const assignments=await dbRequest<CoachAssignment[]>("cohort_coaches?select=cohort_id,coach_id,assigned_at&coach_id=eq."+uid,current);
+   setCoachAssignments(assignments);
    const ids=assignments.map(x=>x.cohort_id);
    if(ids.length){
     const [cohortRows,enrolRows]=await Promise.all([
@@ -124,6 +125,21 @@ export default function PortalApp(){
      dbRequest<Enrolment[]>("enrolments?select=id,learner_id,cohort_id,status&cohort_id=in.("+ids.join(",")+")",current)
     ]);
     setCohorts(cohortRows);setEnrolments(enrolRows);
+    const learnerIds=Array.from(new Set(enrolRows.map(x=>x.learner_id)));
+    if(learnerIds.length){
+     const personRows=await dbRequest<Profile[]>("profiles?select=id,email,full_name,phone,town&id=in.("+learnerIds.join(",")+")",current);
+     setProfiles(personRows);
+     const progressRows=await dbRequest<Progress[]>("lesson_progress?select=id,lesson_id,completed_at&learner_id=in.("+learnerIds.join(",")+")",current);
+     setProgress(progressRows);
+    }
+    const moduleIds=moduleRows.map(x=>x.id);
+    if(moduleIds.length){
+     const [lessonRows,testRows]=await Promise.all([
+      dbRequest<Lesson[]>("lessons?select=id,module_id,title,summary,resource_path,resource_type,sequence&module_id=in.("+moduleIds.join(",")+")&is_published=eq.true&order=sequence.asc",current),
+      dbRequest<Assessment[]>("assessments?select=id,module_id,title,instructions,total_points,pass_mark,status&status=eq.published",current)
+     ]);
+     setLessons(lessonRows);setAssessments(testRows);
+    }
    }
   }else if(roleNames.includes("partner")){
    const orgs=await dbRequest<Organisation[]>("partner_organisations?select=id,name,contact_email,status,owner_user_id,organisation_type&owner_user_id=eq."+uid,current);
@@ -177,6 +193,14 @@ export default function PortalApp(){
   if(!session)return;setBusy(true);setError("");setNotice("");
   try{await dbRequest(path,session,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});await reload();setNotice(message)}
   catch(e){setError(e instanceof Error?e.message:"The update could not be saved.")}finally{setBusy(false)}
+ }
+ async function assignCoach(e:FormEvent){
+  e.preventDefault();await insertRow("cohort_coaches",{cohort_id:coachAssignForm.cohort_id,coach_id:coachAssignForm.coach_id},"Coach assigned to cohort.");setCoachAssignForm({cohort_id:"",coach_id:""});
+ }
+ async function removeCoachAssignment(cohortId:string,coachId:string){
+  if(!session)return;setBusy(true);setError("");
+  try{await dbRequest("cohort_coaches?cohort_id=eq."+cohortId+"&coach_id=eq."+coachId,session,{method:"DELETE",headers:{Prefer:"return=minimal"}});await reload();setNotice("Coach assignment removed.");}
+  catch(e){setError(e instanceof Error?e.message:"Coach assignment could not be removed.")}finally{setBusy(false)}
  }
  async function createCohort(e:FormEvent){
   e.preventDefault();await insertRow("cohorts",{programme_id:cohortForm.programme_id,name:cohortForm.name.trim(),starts_on:cohortForm.starts_on||null,ends_on:cohortForm.ends_on||null,capacity:Number(cohortForm.capacity),is_open:true},"Cohort created.");
