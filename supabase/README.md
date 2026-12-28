@@ -40,7 +40,7 @@ If the query inserts zero rows, that email has not registered in this new projec
 The browser client uses only the Supabase project URL and publishable key. These are public identifiers and are protected by database policies. Configure the same values in Netlify as:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (value is the modern publishable key)
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (value is the modern publishable key)
 
 Never place a service-role or secret key in `NEXT_PUBLIC_*`, frontend source, or Git.
 
