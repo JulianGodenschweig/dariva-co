@@ -3,7 +3,7 @@ import "../review/review.css";
 import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
-import { dbRequest, readSession } from "@/lib/supabase-browser";
+import { dbRequest, validSession } from "@/lib/supabase-browser";
 
 const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"];
 const sessions=[
@@ -74,9 +74,9 @@ export default function BookPage(){
     "Preferred format: "+form.format,
     "Additional note: "+(form.notes.trim()||"None")
    ].join("\n");
-   await dbRequest("contact_messages",readSession(),{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
+   await dbRequest("contact_messages",await validSession(),{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
     name:form.name.trim(),email:form.email.trim(),organisation:null,topic:"coaching_booking",
-    message:details,consented_at:new Date().toISOString(),status:"new",assigned_to:null
+    message:details,consented_at:new Date().toISOString()
    })});
    setReference(requestId);setSent(true);setForm(empty);setConsent(false);setStep(1);
   }catch(err){setError(err instanceof Error?err.message:"Your booking request could not be sent. Please try again.");}
