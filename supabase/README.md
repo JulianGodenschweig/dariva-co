@@ -9,7 +9,7 @@ This project is separate from the earlier Supabase project. It currently has no 
 
 ## Remote migration history
 
-The active Supabase project records these 20 migrations:
+The active Supabase project records these 21 migrations:
 
 1. `20261228153428 dariva_lms_foundation`
 2. `20261228153456 dariva_seed_and_storage_security`
@@ -31,10 +31,11 @@ The active Supabase project records these 20 migrations:
 18. `20261228203657 dariva_coach_scope_read_access`
 19. `20261228203920 dariva_enrolment_and_assessment_notification_events`
 20. `20261228210415 dariva_minimize_public_data_api_grants`
+21. `20261228210554 dariva_move_role_helpers_to_private_schema`
 
 The latest grant-hardening migration is committed at `supabase/migrations/20261228210415_dariva_minimize_public_data_api_grants.sql`. The SQL files for the earlier remote migrations are not yet mirrored in this repository; export and commit a complete baseline before attempting a clean-room database rebuild.
 
-All 27 public tables currently have Row Level Security enabled. Anonymous access is limited to the public columns required by published programme, module, cohort, newsroom, opportunity and verified-partner pages, plus insert-only access for the public application and contact forms. Broad anonymous table grants have been removed. Authenticated users remain subject to table-specific RLS policies; direct TRUNCATE, REFERENCES and TRIGGER privileges have been removed from the authenticated role.
+All 27 public tables currently have Row Level Security enabled. Anonymous access is limited to the public columns required by published programme, module, cohort, newsroom, opportunity and verified-partner pages, plus insert-only access for the public application and contact forms. Broad anonymous table grants have been removed. Authenticated users remain subject to table-specific RLS policies; direct TRUNCATE, REFERENCES and TRIGGER privileges have been removed from the authenticated role. The `is_admin` and `is_super_admin` SECURITY DEFINER helpers live in the non-exposed `private` schema, with execute access limited to authenticated sessions.
 
 Do not run the older files in `supabase/sql/01_profiles.sql` through `04_course_settings.sql` against this project. They describe an earlier student/lecturer schema.
 
