@@ -64,6 +64,8 @@ export default function PortalApp(){
  const [authMode,setAuthMode]=useState<"login"|"signup"|"reset">("login");
  const [passwordResetMode,setPasswordResetMode]=useState(false);
  const [newPassword,setNewPassword]=useState("");
+  const [confirmPassword,setConfirmPassword]=useState("");
+  const [showPassword,setShowPassword]=useState(false);
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[fullName,setFullName]=useState(""),[resetEmail,setResetEmail]=useState("");
  const [search,setSearch]=useState("");
 
@@ -188,7 +190,8 @@ export default function PortalApp(){
   e.preventDefault();setBusy(true);setError("");setNotice("");
   try{
    if(authMode==="signup"){
-    const created=await signUp(email.trim(),password,fullName.trim());
+    if(password!==confirmPassword)throw new Error("Your passwords do not match.");
+     const created=await signUp(email.trim(),password,fullName.trim());
     if(created.access_token){const current=readSession();setSession(current);if(current)await loadWorkspace(current);setNotice("Your account is ready.")}
     else{setAuthMode("login");setNotice("Account created. Verify your email, then sign in.")}
    }else{
@@ -390,7 +393,7 @@ export default function PortalApp(){
      <form className="dp-form" onSubmit={authSubmit}>{authMode==="signup"&&<label>Full name<input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)}/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<div className="dp-password-field"><input required type={showPassword?"text":"password"} autoComplete={authMode==="login"?"current-password":"new-password"} minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" className="dp-password-toggle" aria-label={showPassword?"Hide password":"Show password"} aria-pressed={showPassword} onClick={()=>setShowPassword(!showPassword)}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>{authMode==="signup"&&<label>Confirm password<input required type={showPassword?"text":"password"} autoComplete="new-password" minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>}<button className="dp-primary" disabled={busy}>{busy?"Please wait…":authMode==="login"?"Sign in securely":"Create learner account"}</button></form>
      {authMode==="login"&&<button className="dp-text" onClick={()=>{setAuthMode("reset");setResetEmail(email);setError("");}}>Forgot password?</button>}</>}
     <small>Never share your password or verification code. Dariva staff will never ask for your login credentials.</small>
-   </div></section><footer className="dp-auth-footer">© 2027 Dariva Community Counselling · Namibia · <a href="mailto:dariva.co001@gmail.com">Contact support</a></footer>
+   </div></section><footer className="dp-auth-footer">© {new Date().getFullYear()} Dariva Community Counselling · Namibia · <a href="mailto:dariva.co001@gmail.com">Contact support</a></footer>
  </main>;
 
  return <main className="dp-app">
