@@ -108,35 +108,64 @@ function ReviewModal({ open, close }: { open: boolean; close: () => void }) {
 
 function PortalPreview() {
   const [active, setActive] = useState<keyof typeof roles>("learner");
+  const [tab, setTab] = useState<"overview" | "learning" | "assessment" | "operations">("overview");
+  const [answer, setAnswer] = useState("");
   const current = roles[active];
+  const tabs = [
+    ["overview", "Overview"],
+    ["learning", "Learning space"],
+    ["assessment", "Assessment"],
+    ["operations", "Operations"]
+  ] as const;
   return <div className="dr-portal">
     <div className="dr-portal-top">
       <div className="dr-portal-brand"><span className="dr-portal-mark">D</span><span><b>Dariva</b><small>LEARNING & COACHING HUB</small></span></div>
-      <span className="dr-demo-pill"><i/> PLATFORM DESIGN PREVIEW</span>
+      <span className="dr-demo-pill"><i/> INTERACTIVE PLATFORM PREVIEW</span>
     </div>
     <div className="dr-portal-body">
       <aside className="dr-portal-sidebar">
         <span className="dr-sidebar-label">WORKSPACES</span>
         {(Object.keys(roles) as Array<keyof typeof roles>).map(key => {
           const ItemIcon = roles[key].icon;
-          return <button key={key} className={active === key ? "dr-role-active" : ""} onClick={() => setActive(key)}><ItemIcon size={17}/><span>{roles[key].label}</span>{active === key && <ArrowUpRight size={14}/>}</button>;
+          return <button key={key} className={active === key ? "dr-role-active" : ""} onClick={() => { setActive(key); setTab("overview"); }} aria-pressed={active === key}><ItemIcon size={17}/><span>{roles[key].label}</span>{active === key && <ArrowUpRight size={14}/>}</button>;
         })}
-        <div className="dr-sidebar-foot"><LockKeyhole size={15}/><span>Role-based access<br/>planned for launch</span></div>
+        <div className="dr-sidebar-foot"><LockKeyhole size={15}/><span>Role-based permissions<br/>planned for launch</span></div>
       </aside>
       <div className="dr-portal-main">
         <div className="dr-portal-welcome"><div><span className="dr-kicker">DARIVA DIGITAL PLATFORM</span><h3>{current.heading}</h3><p>{current.description}</p></div><div className="dr-portal-avatar">D</div></div>
         <div className="dr-portal-cards">
-          <div><span>PROGRAMME</span><b>3-month pathway</b><small>Personal growth → counselling skills → leadership</small></div>
-          <div><span>DELIVERY</span><b>Online & in person</b><small>Cohort-based learning</small></div>
-          <div><span>SUPPORT</span><b>Coach-guided</b><small>Feedback and mentorship</small></div>
+          <div><span>COURSE CONTENT</span><b>16 presentations</b><small>Per course, per month</small></div>
+          <div><span>LEARNING FORMAT</span><b>Slides & PDFs</b><small>With selected video resources</small></div>
+          <div><span>ASSESSMENT</span><b>100-point tests</b><small>Auto and facilitator marking</small></div>
         </div>
-        <div className="dr-portal-panel">
-          <div className="dr-portal-panel-head"><div><span className="dr-kicker">PLATFORM MODULES</span><h4>{current.label}</h4></div><span className="dr-preview-tag">Planned workflow</span></div>
-          <div className="dr-feature-list">
-            {current.items.map((item, index) => <div key={item}><span className="dr-feature-number">0{index + 1}</span><span>{item}</span><Check size={16}/></div>)}
+        <div className="dr-portal-tabs" role="tablist" aria-label="Platform preview sections">
+          {tabs.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "dr-portal-tab-active" : ""} onClick={() => setTab(key)}>{label}</button>)}
+        </div>
+        {tab === "overview" && <div className="dr-portal-panel">
+          <div className="dr-portal-panel-head"><div><span className="dr-kicker">YOUR WORKSPACE</span><h4>{current.label}</h4></div><span className="dr-preview-tag">Planned workflow</span></div>
+          <div className="dr-feature-list">{current.items.map((item, index) => <div key={item}><span className="dr-feature-number">0{index + 1}</span><span>{item}</span><Check size={16}/></div>)}</div>
+          <div className="dr-pathway"><span>THE THREE-MONTH PATHWAY</span><div><b>01</b><span><strong>Personal Growth</strong><small>Develop the person</small></span></div><div><b>02</b><span><strong>Basic Counselling Skills</strong><small>Equip the coach</small></span></div><div><b>03</b><span><strong>Leadership & Integrity</strong><small>Develop the leader</small></span></div></div>
+        </div>}
+        {tab === "learning" && <div className="dr-portal-panel">
+          <div className="dr-portal-panel-head"><div><span className="dr-kicker">LEARNER EXPERIENCE</span><h4>Course materials & presentations</h4></div><span className="dr-preview-tag">Sample course structure</span></div>
+          <div className="dr-course-summary"><div><span>SELECTED COURSE</span><b>Mental Wellness & Personal Growth</b><small>Month 1 · 16 presentations</small></div><span className="dr-course-status">Course outline</span></div>
+          <div className="dr-lesson-list">{["Welcome & programme orientation","Self-awareness and identity","Values, strengths and self-concept","Understanding emotions","Emotional regulation","Stress management","Resilience and healthy coping","Personal wellness planning"].map((lesson, i) => <div key={lesson}><span className="dr-lesson-index">{String(i + 1).padStart(2,"0")}</span><span><b>{lesson}</b><small>{i === 0 ? "Presentation · PDF resource" : "Presentation · Slides and PDF"}</small></span><span className="dr-resource-type">{i === 0 ? "START" : "PDF"}</span></div>)}</div>
+          <p className="dr-portal-disclaimer">The full curriculum is planned for 16 presentations per course each month. Sheena's prepared PowerPoint and PDF materials are intended to be uploaded by an authorised administrator; selected video content may also be included.</p>
+        </div>}
+        {tab === "assessment" && <div className="dr-portal-panel">
+          <div className="dr-portal-panel-head"><div><span className="dr-kicker">ASSESSMENT PREVIEW</span><h4>Knowledge check · sample question</h4></div><span className="dr-preview-tag">100-point assessment model</span></div>
+          <div className="dr-quiz-question"><span>QUESTION 01 · MULTIPLE CHOICE</span><b>Which response best demonstrates active listening?</b><p>Choose one answer to test the sample interaction.</p>
+            {["Interrupting to give advice immediately","Listening carefully and reflecting what the person said","Promising to solve the person's problem"].map((choice, i) => <button type="button" key={choice} className={answer === String(i) ? "dr-answer-selected" : ""} onClick={() => setAnswer(String(i))}><span>{String.fromCharCode(65+i)}</span>{choice>{""}</button>)}
+            {answer !== "" && <p className={answer === "1" ? "dr-answer-feedback dr-answer-correct" : "dr-answer-feedback"}>{answer === "1" ? "Correct. Reflective listening helps the person feel heard without taking over." : "Not quite. Try again: active listening focuses on understanding and reflecting, not rushing to advise."}</p>}
           </div>
-        </div>
-        <p className="dr-portal-disclaimer">This is an interface preview, not a connected LMS. No learner records, payments or personal information are shown or stored here.</p>
+          <div className="dr-marking-grid"><div><b>Auto-marked</b><span>Multiple-choice and true/false items can receive instant marks.</span></div><div><b>Facilitator-marked</b><span>Short written answers are reviewed by the lecturer or authorised coach.</span></div></div>
+        </div>}
+        {tab === "operations" && <div className="dr-portal-panel">
+          <div className="dr-portal-panel-head"><div><span className="dr-kicker">ADMINISTRATOR WORKFLOW</span><h4>Manage learning, access & results</h4></div><span className="dr-preview-tag">Planned workflow</span></div>
+          <div className="dr-admin-workflow">{[["01","Upload prepared materials","PowerPoint, PDF and selected video resources"],["02","Create assessments","Multiple choice, true/false and written questions · 100 points"],["03","Verify payment","Record EFT or e-wallet payment received directly by Dariva"],["04","Activate learner access","Grant each learner a personal login after manual approval"],["05","Review & export results","Facilitator marking plus Excel and PDF result exports"],["06","Issue completion certificates","Track course completion and certificate eligibility"]].map(([n,title,desc]) => <div key={n}><b>{n}</b><span><strong>{title}</strong><small>{desc}</small></span><Check size={15}/></div>)}</div>
+          <p className="dr-portal-disclaimer">Payment is made directly to Dariva by EFT or e-wallet. The platform records the status; an authorised Dariva administrator grants access manually after verification. No payment gateway is assumed.</p>
+        </div>}
+        <p className="dr-portal-disclaimer dr-portal-global-note">Interactive design preview only. There is no live sign-in, student database, file upload, payment recording, grading service or certificate issuing on this review page. No participant data is used.</p>
       </div>
     </div>
   </div>;
