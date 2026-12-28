@@ -191,14 +191,14 @@ export default function ReviewExperience() {
   const reveal = reduceMotion ? {} : { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .12 }, transition: { duration: .5 } };
 
   return <div className="dariva-review" id="top">
-    <div className="dr-preview-strip"><span className="dr-preview-dot"/> PRIVATE DESIGN REVIEW <span className="dr-strip-divider"/> Dariva.co · Namibia & Africa <a href="#platform">Explore platform preview <ArrowUpRight size={12}/></a></div>
+    <div className="dr-preview-strip"><span className="dr-preview-dot"/> DARIVA COMMUNITY COUNSELLING <span className="dr-strip-divider"/> PURPOSE · PEOPLE · PLANET <a href="/opportunities">Explore youth opportunities <ArrowUpRight size={12}/></a></div>
     <header className="dr-header">
       <a href="#top" className="dr-logo-wrap" aria-label="Dariva.co home"><img loading="eager" fetchPriority="high" decoding="async" src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/></a>
       <nav className="dr-nav" aria-label="Main navigation">{navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
       <div className="dr-header-actions"><a className="dr-login-link" href="/portal">Learning hub <ArrowUpRight size={14}/></a><button className="dr-donate-header" onClick={() => setDonateOpen(true)}>Donate</button><a className="dr-button dr-button-primary dr-header-cta" href="/apply">Apply now <ArrowUpRight size={15}/></a></div>
       <button className="dr-mobile-toggle" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
-    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a><button onClick={() => { setMenuOpen(false); setDonateOpen(true); }}>Donate to Dariva.co<HeartHandshake size={15}/></button></motion.nav>}</AnimatePresence>
+    <AnimatePresence>{menuOpen && <motion.nav className="dr-mobile-menu" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} aria-label="Mobile navigation">{navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}<ArrowUpRight size={15}/></a>)}<a href="/portal" onClick={() => setMenuOpen(false)}>Learning hub<ArrowUpRight size={15}/></a><a href="/apply" onClick={() => setMenuOpen(false)}>Apply now<ArrowUpRight size={15}/></a><a href={BOOK_URL} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Book a Coaching Session<ArrowUpRight size={15}/></a><button onClick={() => { setMenuOpen(false); setDonateOpen(true); }}>Donate to Dariva.co<HeartHandshake size={15}/></button></motion.nav>}</AnimatePresence>
 
     <main id="main">
       <section className="dr-hero">
@@ -272,7 +272,18 @@ export default function ReviewExperience() {
 
       <section className="dr-platform" id="platform">
         <div className="dr-platform-heading"><div><span className="dr-kicker">THE DIGITAL LEARNING & COACHING HUB</span><h2>More than a website.<br/><em>A connected platform.</em></h2></div><p>A digital home for learning, coach support and accountable programme delivery—designed around the three-month Dariva model.</p></div>
-        <PortalPreview/>
+        <div className="dr-platform-launch">
+          <div className="dr-platform-window">
+            <div className="dr-platform-window-top"><span className="dr-platform-brand-mark">D</span><div><b>Dariva Learning Hub</b><small>YOUR LEARNING & COMMUNITY WORKSPACE</small></div><span className="dr-platform-secure"><LockKeyhole size={13}/> Protected access</span></div>
+            <div className="dr-platform-window-body">
+              <div className="dr-platform-window-intro"><span>LEARN · GROW · LEAD</span><b>A clear pathway from personal growth to community leadership.</b></div>
+              <div className="dr-platform-path-row"><span>01</span><div><b>Mental Wellness & Personal Growth</b><small>Self-awareness · Emotional wellbeing · Resilience</small></div><BadgeCheck size={18}/></div>
+              <div className="dr-platform-path-row"><span>02</span><div><b>Basic Counselling Skills</b><small>Listening · Boundaries · Referral awareness</small></div><BadgeCheck size={18}/></div>
+              <div className="dr-platform-path-row"><span>03</span><div><b>Leadership & Integrity</b><small>Communication · Accountability · Community impact</small></div><BadgeCheck size={18}/></div>
+            </div>
+          </div>
+          <div className="dr-platform-launch-copy"><span className="dr-kicker">ONE CONNECTED PLACE</span><h3>Built for the learner, the coach and the people running the programme.</h3><p>Approved learners access their course. Coaches support assigned cohorts. Administrators control applications, enrolment, payments, learning content and programme reporting.</p><a className="dr-button dr-button-primary" href="/portal">Enter the Dariva platform <ArrowRight size={16}/></a></div>
+        </div>
         <div className="dr-platform-capabilities"><div><BookOpen size={20}/><b>Learning management</b><span>Modules, resources, assessments and certificates.</span></div><div><Users size={20}/><b>Cohort operations</b><span>Applications, enrolments, attendance and coaching support.</span></div><div><ChartNoAxesCombined size={20}/><b>Impact reporting</b><span>Reach, capability, application and longer-term outcomes.</span></div><div><ShieldCheck size={20}/><b>Responsible access</b><span>Role-based permissions, privacy and referral boundaries.</span></div></div>
         <a className="dr-button dr-button-primary" href="/portal">Open the live learner portal <ArrowRight size={16}/></a><p className="dr-platform-note">The connected Dariva platform is being released in stages. Accounts, programme applications and the protected database foundation are connected; course materials, assessment workflows, payment verification and certificates are being completed before participant records are brought online. Payments remain directly payable to Dariva and are manually verified.</p>
       </section>
@@ -320,7 +331,7 @@ export default function ReviewExperience() {
 
     <footer className="dr-footer">
       <div className="dr-footer-main"><div className="dr-footer-brand"><img src="/dariva-logo.svg" alt="Dariva.co — Purpose, People, Planet"/><p>Building emotionally resilient, self-sustaining communities throughout Namibia and Africa.</p><div className="dr-social-links"><a href={WHATSAPP_URL} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Phone size={17}/></a><a href={"mailto:" + EMAIL} aria-label="Email"><Mail size={17}/></a></div></div>
-        <div><span className="dr-footer-label">DARIVA.CO</span><a href="#about">About Dariva.co</a><a href="#programmes">Programmes</a><a href="#workplace">Workplace</a><a href="#impact">Impact</a><a href="#apply">Apply</a><a href={BOOK_URL} target="_blank" rel="noreferrer">Book a Coaching Session</a><a href="#partner">Partner with us</a></div>
+        <div><span className="dr-footer-label">DARIVA.CO</span><a href="#about">About Dariva.co</a><a href="#programmes">Programmes</a><a href="#workplace">Workplace</a><a href="#impact">Impact</a><a href="/apply">Apply</a><a href={BOOK_URL} target="_blank" rel="noreferrer">Book a Coaching Session</a><a href="#partner">Partner with us</a></div>
         <div><span className="dr-footer-label">GET INVOLVED</span><a href="#partner">Partner with us</a><a href="https://dariva.co/resources" target="_blank" rel="noreferrer">Resources</a><a href="https://dariva.co/contact" target="_blank" rel="noreferrer">Contact</a><button onClick={() => setDonateOpen(true)}>Support Dariva.co</button></div>
         <div><span className="dr-footer-label">CONTACT</span><a href={"mailto:" + EMAIL}>{EMAIL}</a><a href="tel:+264813404364">+264 81 340 4364</a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer">WhatsApp</a><span className="dr-address"><MapPin size={14}/> P.O. Box 21287, Windhoek, Namibia, Africa</span></div>
       </div>
