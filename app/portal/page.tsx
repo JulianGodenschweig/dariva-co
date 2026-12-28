@@ -1,3 +1,4 @@
+import "./portal.css";
 "use client";
 import { FormEvent, useEffect, useState } from "react";
 import { dbRequest, readSession, signIn, signOut, signUp, validSession, type DarivaSession } from "@/lib/supabase-browser";
