@@ -196,7 +196,7 @@ export default function ReviewExperience() {
       </section>
 
       <section className="dr-section dr-about" id="about">
-        <motion.div className="dr-about-image" {...reveal}><img src="/images/coaching.jpg" alt="A coaching conversation"/><div className="dr-image-note"><span>WHY DARIVA</span><b>Prevention is more powerful than intervention.</b></div></motion.div>
+        <motion.div className="dr-about-image" {...reveal}><img loading="lazy" decoding="async" src="/images/coaching.jpg" alt="A coaching conversation"/><div className="dr-image-note"><span>WHY DARIVA</span><b>Prevention is more powerful than intervention.</b></div></motion.div>
         <motion.div className="dr-about-copy" {...reveal}>
           <span className="dr-kicker">ABOUT DARIVA.CO</span>
           <h2>A river flows, connects <em>and nourishes.</em></h2>
@@ -221,7 +221,7 @@ export default function ReviewExperience() {
 
       <section className="dr-cohort">
         <div className="dr-cohort-copy"><span className="dr-kicker">COHORTS SO FAR</span><h2>Local roots.<br/><em>National reach.</em></h2><p>Dariva's pilot work is building the evidence and delivery experience for a model that can grow across Namibia.</p><div className="dr-timeline"><div><span>May 2026 · Lüderitz, //Kharas Region</span><b>Pilot cohort launched. First graduation conducted in July 2026.</b></div><div><span>July 2026 · National pilot</span><b>10 participants from 7 Namibian towns.</b></div></div><p className="dr-cohort-note">Cohorts run at 15 participants to a trainer in our Train-the-Trainer programme, so places are limited.</p><a className="dr-button dr-button-primary" href={APPLY_URL} target="_blank" rel="noreferrer">Apply for a place <ArrowRight size={16}/></a></div>
-        <div className="dr-cohort-image"><img src="/images/workshop.jpg" alt="Participants in a training workshop"/><div><span>LEARN · PRACTISE · GROW</span><b>Building local capacity for lasting change.</b></div></div>
+        <div className="dr-cohort-image"><img loading="lazy" decoding="async" src="/images/workshop.jpg" alt="Participants in a training workshop"/><div><span>LEARN · PRACTISE · GROW</span><b>Building local capacity for lasting change.</b></div></div>
       </section>
 
       <section className="dr-pricing" id="apply">
@@ -230,7 +230,7 @@ export default function ReviewExperience() {
       </section>
 
       <section className="dr-workplace" id="workplace">
-        <div className="dr-workplace-photo"><img src="/images/partnership.jpg" alt="Professional partnership conversation"/></div>
+        <div className="dr-workplace-photo"><img loading="lazy" decoding="async" src="/images/partnership.jpg" alt="Professional partnership conversation"/></div>
         <div className="dr-workplace-copy"><span className="dr-kicker">WORKPLACE & INSTITUTIONAL WELLNESS</span><h2>Healthier teams build <em>stronger organisations.</em></h2><p>Dariva works with businesses, government departments, schools, churches and NGOs to bring practical mental wellness, communication and leadership development into everyday organisational life.</p><div className="dr-workplace-points"><span><Check size={16}/> Employee wellbeing and burnout prevention</span><span><Check size={16}/> Emotionally intelligent leadership</span><span><Check size={16}/> Communication and conflict resolution</span><span><Check size={16}/> Tailored training and partnership delivery</span></div><a className="dr-text-link" href="mailto:dariva.co001@gmail.com?subject=Workplace%20wellness%20enquiry">Discuss a workplace programme <ArrowUpRight size={16}/></a></div>
       </section>
 
@@ -264,7 +264,7 @@ export default function ReviewExperience() {
 
       <section className="dr-final-cta" id="book">
         <div><span className="dr-kicker">IT ALL STARTS WITH ONE PERSON.</span><h2>Ready to take<br/><em>the next step?</em></h2><p>Interested in becoming a Part-Time or Full-Time Mental Wellness Coach for your Community or Business? Reach out by applying.</p><div className="dr-final-actions"><a className="dr-button dr-button-primary" href={APPLY_URL} target="_blank" rel="noreferrer">Apply now <ArrowRight size={16}/></a><a className="dr-button dr-button-outline" href={BOOK_URL} target="_blank" rel="noreferrer">Book a coaching session <CalendarDays size={16}/></a></div><p className="dr-session-note">Want to have a Mental Wellness Session with one of our Coaches? Book a session by following the link.</p></div>
-        <div className="dr-final-image"><img src="/images/hands-together.jpg" alt="Hands joined together in a circle"/><div><span>PURPOSE · PEOPLE · PLANET</span><b>Learn. Grow. Lead.</b></div></div>
+        <div className="dr-final-image"><img loading="lazy" decoding="async" src="/images/hands-together.jpg" alt="Hands joined together in a circle"/><div><span>PURPOSE · PEOPLE · PLANET</span><b>Learn. Grow. Lead.</b></div></div>
       </section>
     </main>
 
