@@ -26,3 +26,12 @@
 @media(max-width:620px){.dp-topbar{height:64px;padding:0 13px}.dp-top-right>span{display:none}.dp-content{padding:17px 12px 26px}.dp-welcome,.dp-page-heading{align-items:flex-start;flex-direction:column}.dp-today{white-space:normal}.dp-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dp-stats article{min-height:105px;padding:13px}.dp-stats article b{font-size:24px}.dp-panel{padding:15px}.dp-module-grid{grid-template-columns:1fr}.dp-form-grid{grid-template-columns:1fr}.dp-span-2{grid-column:auto}.dp-inline-form{align-items:stretch;flex-direction:column}.dp-inline-form label{width:100%}.dp-tools{align-items:flex-start;flex-direction:column}.dp-tools label{width:100%}.dp-page-heading .dp-secondary{width:100%}.dp-auth-page{padding:0 13px}.dp-auth-head img{width:120px}.dp-auth-layout{padding:18px 0 30px;gap:16px;min-height:auto}.dp-auth-story{min-height:280px;padding:24px}.dp-auth-story h1{font-size:36px}.dp-auth-points{gap:10px;margin-top:18px}.dp-auth-card{padding:21px}.dp-lesson-list>div{flex-wrap:wrap}.dp-lesson-list>div>span:nth-child(2){min-width:45%}}
 @media(prefers-reduced-motion:reduce){.dp-spinner{animation:none}.dp-sidebar{transition:none}}
 @media print{.dp-sidebar,.dp-topbar,.dp-primary,.dp-secondary,.dp-scrim{display:none!important}.dp-main{width:100%}.dp-content{padding:0}.dp-panel{box-shadow:none;break-inside:avoid}}
+
+.dp-two-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dp-two-panel>.dp-panel{min-width:0}
+.dp-manual-answer{display:grid;gap:10px;padding:16px 0;border-top:1px solid #eaf0f5}
+.dp-manual-answer>b{color:#233f5a;font-size:11px}
+.dp-manual-answer>p{margin:0;padding:12px;border-radius:7px;background:#f5f8fb;color:#62798e;font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.dp-complete{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border:1px solid #d8e7f0;border-radius:6px;background:#fff;color:#557188;font-size:8px;font-weight:900;cursor:pointer;white-space:nowrap}
+.dp-complete.done{background:#eaf7f0;border-color:#ccebd9;color:#24774f}
+@media(max-width:800px){.dp-two-panel{grid-template-columns:1fr}}
