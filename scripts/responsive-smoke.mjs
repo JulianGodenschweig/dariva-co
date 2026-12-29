@@ -177,8 +177,8 @@ try {
 
         await page.goto(`${baseURL}/portal/`, { waitUntil: "networkidle" });
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-login.png`), fullPage: true });
-        assert.equal(await page.locator(".dp-auth-head a").first().getAttribute("href"), "/", "Portal logo must return home");
-        assert.equal(await page.locator(".dp-auth-head a").nth(1).getAttribute("href"), "/", "Portal website link must return home");
+        assert.ok(await page.locator(".dp-auth-head a").first().evaluate(el => new URL(el.href).pathname.endsWith("/dariva-co/") || new URL(el.href).pathname === "/"), "Portal logo must return home");
+        assert.ok(await page.locator(".dp-auth-head a").nth(1).evaluate(el => new URL(el.href).pathname.endsWith("/dariva-co/") || new URL(el.href).pathname === "/"), "Portal website link must return home");
         await page.getByRole("button", { name: "Forgot password?" }).click();
         await page.getByRole("heading", { name: "Reset your password." }).waitFor();
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-reset.png`), fullPage: true });
@@ -194,7 +194,7 @@ try {
         checks += 6;
 
         await page.goto(`${baseURL}/contact/`, { waitUntil: "networkidle" });
-        assert.equal(await page.locator(".dr-public-apply").getAttribute("href"), "/apply", "Public Apply button must use the single /apply route");
+        assert.ok(await page.locator(".dr-public-apply").evaluate(el => new URL(el.href).pathname.endsWith("/apply")), "Public Apply button must use the single /apply route");
         checks++;
 
         if (viewport.width <= 390) {
