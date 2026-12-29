@@ -6,6 +6,7 @@ import { impact } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Impact & Monitoring",
   description: impact.body,
+  alternates: { canonical: "https://dariva.co/impact" },
 };
 
 /**

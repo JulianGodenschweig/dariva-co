@@ -17,14 +17,17 @@ permissions:
 
 # Let a running deploy finish; queue at most one more.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -32,6 +35,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
 
       - name: Build static export
         env:
@@ -44,8 +51,25 @@ jobs:
       - name: Install Chromium and WebKit browsers
         run: npx playwright install --with-deps chromium webkit
 
-      - name: Check responsive layouts across browsers and viewports
+      - name: Check responsive layouts against the static export
+        env:
+          DARIVA_BASE_URL: ""
+          SCREENSHOT_SET: local
         run: node scripts/responsive-smoke.mjs
+
+      - name: Check responsive layouts against the Netlify deploy preview
+        env:
+          DARIVA_BASE_URL: ${{ github.event_name == 'pull_request' && format('https://deploy-preview-{0}--darivaco.netlify.app', github.event.pull_request.number) || '' }}
+          SCREENSHOT_SET: preview
+        run: node scripts/responsive-smoke.mjs
+
+      - name: Upload responsive browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dariva-responsive-screenshots
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
 
       - name: Disable Jekyll processing
         run: touch out/.nojekyll

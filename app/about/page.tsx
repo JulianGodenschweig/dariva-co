@@ -6,6 +6,7 @@ import { org, values, whoWeServe } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About Us",
   description: org.about,
+  alternates: { canonical: "https://dariva.co/about" },
 };
 
 export default function AboutPage() {

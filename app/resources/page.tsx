@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Resources",
   description:
     "Free practical mental wellness tools — articles, tips, guides, videos, self-assessments and frequently asked questions.",
+  alternates: { canonical: "https://dariva.co/resources" },
 };
 
 export default function ResourcesPage() {

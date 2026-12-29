@@ -6,6 +6,7 @@ import { business } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Business Wellness",
   description: business.body,
+  alternates: { canonical: "https://dariva.co/business" },
 };
 
 export default function BusinessPage() {

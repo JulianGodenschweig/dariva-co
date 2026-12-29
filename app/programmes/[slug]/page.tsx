@@ -23,6 +23,7 @@ export async function generateMetadata({
   return {
     title: programme.title,
     description: programme.summary,
+    alternates: { canonical: `https://dariva.co/programmes/${programme.slug}` },
     openGraph: {
       title: `${programme.title} | Dariva.co`,
       description: programme.summary,
