@@ -4,7 +4,6 @@ import { FormEvent, useState } from "react";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import DarivaPublicShell from "@/components/layout/DarivaPublicShell";
 import { dbRequest, validSession } from "@/lib/supabase-browser";
-import "../review/review.css";
 export default function ContactPage(){
  const [form,setForm]=useState({name:"",email:"",organisation:"",topic:"general",message:""});
  const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[sent,setSent]=useState(false);
