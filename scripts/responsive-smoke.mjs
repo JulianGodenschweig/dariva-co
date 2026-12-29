@@ -138,6 +138,7 @@ try {
               navFitsContent: (() => { const nav = document.querySelector("header nav"); if (!nav) return true; const box = nav.getBoundingClientRect(); const style = getComputedStyle(nav); const left = box.left + parseFloat(style.paddingLeft); const right = box.right - parseFloat(style.paddingRight); return [...nav.children].every(child => { const rect = child.getBoundingClientRect(); return rect.width === 0 || (rect.left >= left - 1 && rect.right <= right + 1); }); })(),
               hasMainText: (document.querySelector("main")?.innerText || "").trim().length > 0,
               brokenImages: [...document.images].filter(image => image.complete && image.naturalWidth === 0).map(image => image.currentSrc || image.src),
+              footerHasCurrentYear: !document.querySelector("footer") || document.querySelector("footer").innerText.includes(String(new Date().getFullYear())),
               heroImageCoversStage: (() => { const stage = document.querySelector('main section[aria-label="Introduction"] .sticky'); const image = stage?.querySelector("img"); return !stage || Boolean(image && image.getBoundingClientRect().height >= stage.getBoundingClientRect().height - 2); })(),
               overlaps,
             };
@@ -155,6 +156,7 @@ try {
           assert.ok(metadata.title.trim().length > 0, `Missing title on ${route}`);
           assert.ok(metadata.description.trim().length > 10, `Missing description on ${route}`);
           assert.ok(metadata.canonical, `Missing canonical URL on ${route}`);
+          assert.equal(new URL(metadata.canonical).origin, "https://dariva.co", `Canonical host must match the Dariva primary domain on ${route}`);
           const canonicalPath = new URL(metadata.canonical).pathname.replace(/\/+$/, "") || "/";
           const expectedPath = route.replace(/\/+$/, "") || "/";
           assert.equal(canonicalPath, expectedPath, `Wrong canonical URL on ${route}`);
@@ -163,6 +165,7 @@ try {
           seenTitles.set(metadata.title, route);
           assert.ok(result.hasMainText, `${engine.name} ${viewport.width}px ${route}: empty main content`);
           assert.deepEqual(result.brokenImages, [], `${engine.name} ${viewport.width}px ${route}: broken images: ${result.brokenImages.join(", ")}`);
+          assert.ok(result.footerHasCurrentYear, `${engine.name} ${viewport.width}px ${route}: footer year is not current`);
           assert.ok(result.heroImageCoversStage, `${engine.name} ${viewport.width}px ${route}: hero image does not fill its viewport stage`);
           assert.ok(result.documentWidth <= result.width + 1, `${engine.name} ${viewport.width}px ${route}: horizontal overflow ${result.documentWidth}px > ${result.width}px`);
           assert.ok(result.navFitsContent, `${engine.name} ${viewport.width}px ${route}: navigation items exceed the header content width`);
