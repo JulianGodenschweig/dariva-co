@@ -187,7 +187,8 @@ try {
         await page.getByLabel("Full name").waitFor();
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-signup.png`), fullPage: true });
 
-        await page.goto(`${baseURL}/portal/#error=access_denied&error_code=otp_expired&error_description=Email%20link%20expired`, { waitUntil: "networkidle" });
+        await page.evaluate(() => localStorage.clear());
+        await page.goto(`${baseURL}/portal/?error=access_denied&error_code=otp_expired&error_description=Email%20link%20expired`, { waitUntil: "networkidle" });
         await page.getByRole("alert").filter({ hasText: "This password reset link has expired." }).waitFor();
         await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-portal-expired-link.png`), fullPage: true });
         checks += 6;
