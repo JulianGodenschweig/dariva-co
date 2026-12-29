@@ -6,8 +6,8 @@ export type DarivaSession = {
   user: { id: string; email?: string; user_metadata?: Record<string, unknown> };
 };
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://wahsvincorrcilbpngpn.supabase.co";
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_mR0TD8jVKeDC1l8NxD_aPg_fo1z9ka7";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_DARIVA_SUPABASE_URL || "https://wahsvincorrcilbpngpn.supabase.co";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_DARIVA_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_mR0TD8jVKeDC1l8NxD_aPg_fo1z9ka7";
 const SESSION_KEY = "dariva.auth.session";
 
 function saveSession(session: DarivaSession | null) {
