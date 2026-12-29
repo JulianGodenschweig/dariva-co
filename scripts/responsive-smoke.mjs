@@ -95,8 +95,8 @@ try {
         const page = await context.newPage();
         const pageErrors = [];
         page.on("pageerror", error => pageErrors.push(error.message));
-        page.on("console", message => { if (message.type() === "error") pageErrors.push(message.text()); });
-        page.on("requestfailed", request => pageErrors.push(`${request.url()}: ${request.failure()?.errorText ?? "request failed"}`));
+        page.on("console", message => { if (message.type() === "error" && !message.text().includes("app.netlify.com/cdp")) pageErrors.push(message.text()); });
+        page.on("requestfailed", request => { if (!request.url().includes("app.netlify.com/cdp")) pageErrors.push(`${request.url()}: ${request.failure()?.errorText ?? "request failed"}`); });
 
         for (const route of routes) {
           const response = await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
