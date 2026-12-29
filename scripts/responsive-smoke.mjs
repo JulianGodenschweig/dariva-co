@@ -101,7 +101,7 @@ try {
         for (const route of routes) {
           const response = await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
           assert.equal(response?.status(), 200, `${engine.name} ${viewport.width}px ${route}: route did not load`);
-          await page.locator("main").waitFor();
+          await page.locator("main").first().waitFor();
           const result = await page.evaluate(() => {
             const root = document.documentElement;
             const candidates = [...document.querySelectorAll("main h1, main h2, main h3, main p, main button, main a, main label, main input, main select, main textarea, header nav > a, header nav > ul, header nav > div, header nav li, header button, footer h2, footer p, footer a, footer button")];
