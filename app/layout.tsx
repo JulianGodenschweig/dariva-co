@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     title: "Dariva.co | Mental Wellness for Namibia & Africa",
     description:
       "Practical mental wellness skills for individuals, businesses and communities. Learn • Grow • Lead.",
-    url: "https://www.dariva.co",
+    url: "https://dariva.co",
     siteName: org.name,
     images: [
       {
@@ -90,12 +90,12 @@ const schemaOrgData = {
   "@graph": [
     {
       "@type": "NGO",
-      "@id": "https://www.dariva.co/#organization",
+      "@id": "https://dariva.co/#organization",
       name: org.name,
-      url: "https://www.dariva.co",
+      url: "https://dariva.co",
       logo: {
         "@type": "ImageObject",
-        url: "https://www.dariva.co/favicon.png",
+        url: "https://dariva.co/favicon.png",
         width: 512,
         height: 512,
       },
@@ -114,10 +114,10 @@ const schemaOrgData = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://www.dariva.co/#website",
-      url: "https://www.dariva.co",
+      "@id": "https://dariva.co/#website",
+      url: "https://dariva.co",
       name: org.name,
-      publisher: { "@id": "https://www.dariva.co/#organization" },
+      publisher: { "@id": "https://dariva.co/#organization" },
       inLanguage: "en",
     },
   ],
