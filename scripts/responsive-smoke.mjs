@@ -1,3 +1,4 @@
+// Cross-browser smoke coverage for the public site and portal entry flows.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { mkdir, readFile, stat } from "node:fs/promises";
