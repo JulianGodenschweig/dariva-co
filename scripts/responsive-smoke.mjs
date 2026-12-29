@@ -9,6 +9,7 @@ const root = resolve("out");
 const screenshots = resolve("artifacts/screenshots", process.env.SCREENSHOT_SET || "default");
 await mkdir(screenshots, { recursive: true });
 const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\/+$/, "");
+await new Promise((done) => server.listen(4173, "127.0.0.1", done));
 let previewReady = false;
 for (let attempt = 0; attempt < 30; attempt++) {
   try {
@@ -76,7 +77,6 @@ const server = createServer(async (req, res) => {
   }
 });
 
-await new Promise((done) => server.listen(4173, "127.0.0.1", done));
 
 const engines = [
   { name: "Chromium", type: chromium, sizes: viewports },
