@@ -7,7 +7,7 @@ import { chromium, webkit } from "playwright";
 const root = resolve("out");
 const screenshots = resolve("artifacts/screenshots", process.env.SCREENSHOT_SET || "default");
 await mkdir(screenshots, { recursive: true });
-const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\/+$/, "");
+const baseURL = (process.env.DARIVA_BASE_URL || "http://127.0.0.1:4173/dariva-co").replace(/\\/+$/, "");
 let previewReady = false;
 for (let attempt = 0; attempt < 30; attempt++) {
   try {
@@ -148,8 +148,8 @@ try {
           assert.ok(metadata.title.trim().length > 0, `Missing title on ${route}`);
           assert.ok(metadata.description.trim().length > 10, `Missing description on ${route}`);
           assert.ok(metadata.canonical, `Missing canonical URL on ${route}`);
-          const canonicalPath = new URL(metadata.canonical).pathname.replace(/\/+$/, "") || "/";
-          const expectedPath = route.replace(/\/+$/, "") || "/";
+          const canonicalPath = new URL(metadata.canonical).pathname.replace(/\\/+$/, "") || "/";
+          const expectedPath = route.replace(/\\/+$/, "") || "/";
           assert.equal(canonicalPath, expectedPath, `Wrong canonical URL on ${route}`);
           const duplicateRoute = seenTitles.get(metadata.title);
           assert.ok(!duplicateRoute || duplicateRoute === route, `Duplicate page title: ${metadata.title}`);
