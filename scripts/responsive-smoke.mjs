@@ -15,7 +15,7 @@ const routes = [
   "/apply/", "/book/", "/contact/", "/impact/", "/news/", "/opportunities/",
   "/partner/", "/portal/", "/programmes/", "/resources/",
   "/programmes/personal-growth/", "/programmes/basic-counselling/",
-  "/programmes/leadership-development/",
+  "/programmes/leadership-development/", "/review/",
 ];
 const viewports = [
   { width: 320, height: 640 },
@@ -97,6 +97,10 @@ try {
         page.on("pageerror", error => pageErrors.push(error.message));
         page.on("console", message => { if (message.type() === "error" && !message.text().includes("app.netlify.com/cdp")) pageErrors.push(message.text()); });
         page.on("requestfailed", request => { if (!request.url().includes("app.netlify.com/cdp")) pageErrors.push(`${request.url()}: ${request.failure()?.errorText ?? "request failed"}`); });
+        page.on("response", response => {
+          const url = response.url();
+          if (url.startsWith(baseURL) && response.status() >= 400) pageErrors.push(`${response.status()} ${url}`);
+        });
 
         for (const route of routes) {
           const response = await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
@@ -133,6 +137,7 @@ try {
               documentWidth: root.scrollWidth,
               navFitsContent: (() => { const nav = document.querySelector("header nav"); if (!nav) return true; const box = nav.getBoundingClientRect(); const style = getComputedStyle(nav); const left = box.left + parseFloat(style.paddingLeft); const right = box.right - parseFloat(style.paddingRight); return [...nav.children].every(child => { const rect = child.getBoundingClientRect(); return rect.width === 0 || (rect.left >= left - 1 && rect.right <= right + 1); }); })(),
               hasMainText: (document.querySelector("main")?.innerText || "").trim().length > 0,
+              brokenImages: [...document.images].filter(image => image.complete && image.naturalWidth === 0).map(image => image.currentSrc || image.src),
               heroImageCoversStage: (() => { const stage = document.querySelector('main section[aria-label="Introduction"] .sticky'); const image = stage?.querySelector("img"); return !stage || Boolean(image && image.getBoundingClientRect().height >= stage.getBoundingClientRect().height - 2); })(),
               overlaps,
             };
@@ -157,6 +162,7 @@ try {
           assert.ok(!duplicateRoute || duplicateRoute === route, `Duplicate page title: ${metadata.title}`);
           seenTitles.set(metadata.title, route);
           assert.ok(result.hasMainText, `${engine.name} ${viewport.width}px ${route}: empty main content`);
+          assert.deepEqual(result.brokenImages, [], `${engine.name} ${viewport.width}px ${route}: broken images: ${result.brokenImages.join(", ")}`);
           assert.ok(result.heroImageCoversStage, `${engine.name} ${viewport.width}px ${route}: hero image does not fill its viewport stage`);
           assert.ok(result.documentWidth <= result.width + 1, `${engine.name} ${viewport.width}px ${route}: horizontal overflow ${result.documentWidth}px > ${result.width}px`);
           assert.ok(result.navFitsContent, `${engine.name} ${viewport.width}px ${route}: navigation items exceed the header content width`);
