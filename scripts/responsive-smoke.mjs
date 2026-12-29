@@ -148,8 +148,8 @@ try {
           assert.ok(metadata.title.trim().length > 0, `Missing title on ${route}`);
           assert.ok(metadata.description.trim().length > 10, `Missing description on ${route}`);
           assert.ok(metadata.canonical, `Missing canonical URL on ${route}`);
-          const canonicalPath = new URL(metadata.canonical).pathname.replace(/\\/+$/, "") || "/";
-          const expectedPath = route.replace(/\\/+$/, "") || "/";
+          const canonicalPath = new URL(metadata.canonical).pathname.replace(/\/+$/, "") || "/";
+          const expectedPath = route.replace(/\/+$/, "") || "/";
           assert.equal(canonicalPath, expectedPath, `Wrong canonical URL on ${route}`);
           const duplicateRoute = seenTitles.get(metadata.title);
           assert.ok(!duplicateRoute || duplicateRoute === route, `Duplicate page title: ${metadata.title}`);
