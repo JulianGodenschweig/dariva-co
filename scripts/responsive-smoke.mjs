@@ -201,9 +201,9 @@ try {
         if (viewport.width <= 390) {
           await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
           await page.getByRole("button", { name: "Open menu" }).click();
-          await page.locator("#mobile-nav").waitFor({ state: "visible" });
+          await page.getByRole("navigation", { name: "Mobile navigation" }).waitFor({ state: "visible" });
           await page.screenshot({ path: resolve(screenshots, `${engineName}-${viewport.width}-mobile-menu.png`), fullPage: true });
-          const menuMetrics = await page.locator("#mobile-nav").evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+          const menuMetrics = await page.getByRole("navigation", { name: "Mobile navigation" }).evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
           assert.ok(menuMetrics.scrollWidth <= menuMetrics.clientWidth + 1, `${engine.name}: mobile menu horizontal overflow`);
           checks++;
         }
